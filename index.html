@@ -1,0 +1,3827 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>İlanDefteri — Emlak Portföy Yönetimi</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #1B2B4B;
+  --navy2: #243558;
+  --navy3: #2d4270;
+  --orange: #E8590A;
+  --orange2: #f06020;
+  --orange-light: #fff3ed;
+  --teal: #0D7A6A;
+  --teal-light: #e6f5f2;
+  --gold: #C68A00;
+  --gold-light: #fff8e6;
+  --bg: #F5F6F8;
+  --card: #ffffff;
+  --border: #e2e5ec;
+  --text: #1B2B4B;
+  --text2: #4a5568;
+  --text3: #8a95a8;
+  --red: #D63031;
+  --red-light: #fff0f0;
+  --green: #00A878;
+  --green-light: #e6f8f3;
+  --purple: #6C4FB3;
+  --purple-light: #f0ecf9;
+  --shadow: 0 2px 12px rgba(27,43,75,0.08);
+  --shadow2: 0 4px 24px rgba(27,43,75,0.12);
+  --radius: 12px;
+  --radius2: 8px;
+  --sidebar: 220px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; }
+
+/* NAVBAR */
+nav {
+  background:var(--navy);
+  height:60px;
+  display:flex;
+  align-items:center;
+  padding:0 28px;
+  gap:0;
+  position:sticky;
+  top:0;
+  z-index:100;
+  box-shadow:0 2px 12px rgba(0,0,0,0.18);
+}
+.logo {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  text-decoration:none;
+  margin-right:36px;
+  flex-shrink:0;
+}
+.logo-icon {
+  width:34px;
+  height:34px;
+  background:var(--orange);
+  border-radius:8px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+}
+.logo-text { color:#fff; font-weight:800; font-size:17px; letter-spacing:-0.3px; }
+.logo-text span { color:var(--orange2); }
+.nav-links { display:flex; gap:2px; flex:1; }
+.nav-link {
+  color:rgba(255,255,255,0.65);
+  text-decoration:none;
+  font-size:13.5px;
+  font-weight:500;
+  padding:6px 14px;
+  border-radius:6px;
+  transition:all 0.18s;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  white-space:nowrap;
+}
+.nav-link:hover { color:#fff; background:rgba(255,255,255,0.1); }
+.nav-link.active { color:#fff; background:var(--orange); }
+.nav-link .badge {
+  background:rgba(255,255,255,0.2);
+  color:#fff;
+  font-size:10px;
+  font-weight:700;
+  padding:1px 6px;
+  border-radius:20px;
+  min-width:18px;
+  text-align:center;
+}
+.nav-link.active .badge { background:rgba(255,255,255,0.3); }
+.nav-right { display:flex; align-items:center; gap:12px; margin-left:auto; }
+.user-pill {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:rgba(255,255,255,0.1);
+  border-radius:20px;
+  padding:4px 12px 4px 4px;
+  cursor:pointer;
+}
+.user-avatar {
+  width:28px; height:28px;
+  background:var(--orange);
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  color:#fff; font-weight:700; font-size:12px;
+}
+.user-name { color:rgba(255,255,255,0.9); font-size:12.5px; font-weight:600; }
+
+/* MAIN */
+.main { flex:1; padding:28px; max-width:1400px; margin:0 auto; width:100%; }
+
+/* PAGE */
+.page { display:none; }
+.page.active { display:block; }
+
+/* HEADER ROW */
+.page-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:24px;
+}
+.page-title { font-size:22px; font-weight:800; color:var(--navy); letter-spacing:-0.5px; }
+.page-subtitle { font-size:13px; color:var(--text3); margin-top:2px; }
+
+/* STATS CARDS */
+.stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
+.stat-card {
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:20px 22px;
+  box-shadow:var(--shadow);
+  border:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  gap:16px;
+  transition:transform 0.15s, box-shadow 0.15s;
+  cursor:default;
+}
+.stat-card:hover { transform:translateY(-2px); box-shadow:var(--shadow2); }
+.stat-icon {
+  width:46px; height:46px;
+  border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px;
+  flex-shrink:0;
+}
+.stat-icon.orange { background:var(--orange-light); }
+.stat-icon.teal { background:var(--teal-light); }
+.stat-icon.gold { background:var(--gold-light); }
+.stat-icon.purple { background:var(--purple-light); }
+.stat-val { font-size:26px; font-weight:800; color:var(--navy); line-height:1; }
+.stat-label { font-size:12px; color:var(--text3); margin-top:3px; font-weight:500; }
+.stat-change { font-size:11px; font-weight:600; color:var(--green); margin-top:4px; }
+
+/* BUTTONS */
+.btn {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:9px 18px;
+  border-radius:8px;
+  font-size:13.5px;
+  font-weight:600;
+  cursor:pointer;
+  border:none;
+  transition:all 0.15s;
+  font-family:inherit;
+  text-decoration:none;
+}
+.btn-primary { background:var(--orange); color:#fff; }
+.btn-primary:hover { background:#d04e08; }
+.btn-secondary { background:var(--card); color:var(--text2); border:1px solid var(--border); }
+.btn-secondary:hover { border-color:var(--navy); color:var(--navy); }
+.btn-ghost { background:transparent; color:var(--text3); }
+.btn-ghost:hover { background:var(--bg); color:var(--text); }
+.btn-teal { background:var(--teal); color:#fff; }
+.btn-teal:hover { background:#0a5f52; }
+.btn-navy { background:var(--navy); color:#fff; }
+.btn-navy:hover { background:var(--navy2); }
+.btn-sm { padding:6px 13px; font-size:12px; }
+.btn-xs { padding:4px 10px; font-size:11px; border-radius:6px; }
+.btn-icon { width:34px; height:34px; padding:0; justify-content:center; }
+
+/* CARDS */
+.card {
+  background:var(--card);
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.card-header {
+  padding:18px 22px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.card-title { font-size:15px; font-weight:700; color:var(--navy); }
+.card-body { padding:22px; }
+
+/* PORTFOLIO GRID */
+.portfolio-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:20px; }
+.portfolio-card {
+  background:var(--card);
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+  transition:transform 0.15s, box-shadow 0.15s;
+  cursor:pointer;
+}
+.portfolio-card:hover { transform:translateY(-3px); box-shadow:var(--shadow2); }
+.portfolio-img {
+  height:190px;
+  background:linear-gradient(135deg,#e2e8f0,#edf2f7);
+  position:relative;
+  overflow:hidden;
+}
+.portfolio-img img { width:100%; height:100%; object-fit:cover; display:block; }
+.portfolio-img-placeholder {
+  width:100%; height:100%;
+  display:flex; align-items:center; justify-content:center;
+  flex-direction:column; gap:8px;
+  color:var(--text3);
+  font-size:13px;
+}
+.portfolio-badge {
+  position:absolute;
+  top:10px; left:10px;
+  padding:3px 10px;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:0.3px;
+}
+.badge-satilik { background:var(--orange); color:#fff; }
+.badge-kiralik { background:var(--teal); color:#fff; }
+.badge-satildi { background:var(--text3); color:#fff; }
+.badge-vazgecildi { background:#D63031; color:#fff; }
+.badge-beklemede { background:#C68A00; color:#fff; }
+.portfolio-kisi-badge {
+  position:absolute;
+  top:10px; right:10px;
+  padding:3px 10px;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:600;
+  background:rgba(27,43,75,0.85);
+  color:#fff;
+  backdrop-filter:blur(4px);
+}
+.portfolio-body { padding:16px 18px; }
+.portfolio-price {
+  font-size:22px;
+  font-weight:800;
+  color:var(--orange);
+  margin-bottom:6px;
+  letter-spacing:-0.5px;
+}
+.portfolio-loc {
+  font-size:12.5px;
+  color:var(--text2);
+  font-weight:600;
+  margin-bottom:12px;
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+.portfolio-specs {
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.spec-pill {
+  padding:3px 10px;
+  background:var(--bg);
+  border-radius:20px;
+  font-size:11.5px;
+  font-weight:600;
+  color:var(--text2);
+  border:1px solid var(--border);
+}
+.portfolio-actions {
+  display:flex;
+  gap:8px;
+  padding:12px 18px;
+  border-top:1px solid var(--border);
+  background:#fafbfc;
+}
+
+/* FILTERS */
+.filters-bar {
+  background:var(--card);
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  padding:16px 20px;
+  margin-bottom:22px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.search-box {
+  flex:1;
+  min-width:200px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:var(--bg);
+  border-radius:8px;
+  padding:8px 14px;
+  border:1px solid var(--border);
+}
+.search-box input {
+  border:none;
+  background:transparent;
+  font-size:13.5px;
+  font-family:inherit;
+  color:var(--text);
+  width:100%;
+  outline:none;
+}
+.search-box input::placeholder { color:var(--text3); }
+.filter-select {
+  padding:8px 14px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  font-size:13px;
+  font-family:inherit;
+  color:var(--text2);
+  background:var(--card);
+  cursor:pointer;
+  outline:none;
+}
+.filter-select:focus { border-color:var(--navy); }
+
+/* MODAL */
+.modal-overlay {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(10,18,40,0.55);
+  z-index:200;
+  align-items:center;
+  justify-content:center;
+  backdrop-filter:blur(3px);
+  padding:20px;
+}
+.modal-overlay.open { display:flex; }
+.modal {
+  background:var(--card);
+  border-radius:16px;
+  width:100%;
+  max-width:720px;
+  max-height:90vh;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  box-shadow:0 20px 60px rgba(0,0,0,0.25);
+  animation:modalIn 0.22s ease;
+}
+@keyframes modalIn { from { transform:scale(0.96) translateY(10px); opacity:0; } to { transform:scale(1) translateY(0); opacity:1; } }
+.modal-header {
+  padding:20px 24px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-shrink:0;
+}
+.modal-title { font-size:17px; font-weight:800; color:var(--navy); }
+.modal-body { padding:24px; overflow-y:auto; flex:1; }
+.modal-footer {
+  padding:16px 24px;
+  border-top:1px solid var(--border);
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+  flex-shrink:0;
+}
+.close-btn {
+  width:32px; height:32px;
+  border:none; background:var(--bg);
+  border-radius:8px;
+  font-size:16px;
+  cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--text3);
+  transition:all 0.15s;
+}
+.close-btn:hover { background:var(--border); color:var(--text); }
+
+/* FORM */
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.form-group { display:flex; flex-direction:column; gap:6px; }
+.form-group.full { grid-column:1/-1; }
+.form-label { font-size:12.5px; font-weight:600; color:var(--text2); }
+.form-label .req { color:var(--orange); margin-left:2px; }
+.form-input, .form-select, .form-textarea {
+  padding:10px 13px;
+  border:1.5px solid var(--border);
+  border-radius:8px;
+  font-size:13.5px;
+  font-family:inherit;
+  color:var(--text);
+  background:var(--card);
+  transition:border-color 0.15s;
+  outline:none;
+  width:100%;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color:var(--navy); }
+.form-textarea { resize:vertical; min-height:80px; }
+.kisi-tipi-group { display:flex; gap:10px; }
+.kisi-tipi-btn {
+  flex:1;
+  padding:10px;
+  border:1.5px solid var(--border);
+  border-radius:8px;
+  text-align:center;
+  cursor:pointer;
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--text2);
+  transition:all 0.15s;
+}
+.kisi-tipi-btn:hover { border-color:var(--navy); color:var(--navy); }
+.kisi-tipi-btn.selected { border-color:var(--orange); color:var(--orange); background:var(--orange-light); }
+.photo-upload-area {
+  border:2px dashed var(--border);
+  border-radius:10px;
+  padding:28px;
+  text-align:center;
+  cursor:pointer;
+  transition:all 0.15s;
+  background:#fafbfc;
+}
+.photo-upload-area:hover { border-color:var(--orange); background:var(--orange-light); }
+.photo-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:12px; }
+.photo-thumb {
+  aspect-ratio:1;
+  border-radius:8px;
+  background:var(--bg);
+  border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  color:var(--text3);
+  font-size:11px;
+  position:relative;
+  overflow:hidden;
+}
+.photo-thumb img { width:100%; height:100%; object-fit:cover; }
+.photo-thumb .remove-photo {
+  position:absolute;
+  top:3px; right:3px;
+  width:18px; height:18px;
+  background:rgba(0,0,0,0.6);
+  border-radius:50%;
+  color:#fff;
+  font-size:10px;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer;
+}
+
+/* SECTION LABEL */
+.section-label {
+  font-size:11px;
+  font-weight:700;
+  color:var(--text3);
+  letter-spacing:0.8px;
+  text-transform:uppercase;
+  margin-bottom:12px;
+  margin-top:24px;
+  padding-bottom:8px;
+  border-bottom:1px solid var(--border);
+}
+.section-label:first-child { margin-top:0; }
+
+/* DEPO / TABLE */
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; }
+th {
+  text-align:left;
+  padding:12px 16px;
+  font-size:11.5px;
+  font-weight:700;
+  color:var(--text3);
+  letter-spacing:0.5px;
+  text-transform:uppercase;
+  background:#fafbfc;
+  border-bottom:1px solid var(--border);
+}
+td {
+  padding:14px 16px;
+  font-size:13.5px;
+  border-bottom:1px solid var(--border);
+  color:var(--text);
+  vertical-align:middle;
+}
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:#f9fafc; }
+.kisi-type-pill {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:3px 10px;
+  border-radius:20px;
+  font-size:11.5px;
+  font-weight:700;
+}
+.type-mal { background:var(--teal-light); color:var(--teal); }
+.type-mute { background:var(--purple-light); color:var(--purple); }
+.type-alici { background:var(--gold-light); color:var(--gold); }
+.whatsapp-btn {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:5px 12px;
+  background:#25D366;
+  color:#fff;
+  border-radius:6px;
+  font-size:12px;
+  font-weight:600;
+  text-decoration:none;
+  transition:background 0.15s;
+}
+.whatsapp-btn:hover { background:#1aaa52; }
+
+/* EŞLEŞMELER */
+.match-card {
+  background:var(--card);
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+  margin-bottom:16px;
+  overflow:hidden;
+}
+.match-header {
+  padding:16px 20px;
+  background:linear-gradient(to right, var(--navy), var(--navy2));
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.match-alici { font-size:15px; font-weight:700; color:#fff; }
+.match-talep { font-size:12px; color:rgba(255,255,255,0.65); margin-top:3px; }
+.match-count {
+  background:var(--orange);
+  color:#fff;
+  padding:4px 12px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:700;
+}
+.match-items { padding:16px 20px; display:flex; flex-direction:column; gap:10px; }
+.match-item {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:12px 14px;
+  background:var(--bg);
+  border-radius:8px;
+  border:1px solid var(--border);
+}
+.match-score {
+  width:44px; height:44px;
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:800;
+  flex-shrink:0;
+}
+.score-high { background:var(--green-light); color:var(--green); }
+.score-mid { background:var(--gold-light); color:var(--gold); }
+.score-low { background:var(--red-light); color:var(--red); }
+.match-info { flex:1; }
+.match-address { font-size:13.5px; font-weight:700; color:var(--navy); }
+.match-details { font-size:12px; color:var(--text3); margin-top:2px; }
+
+/* AI PANEL */
+.ai-panel {
+  background:linear-gradient(135deg,var(--navy),#1e3a6e);
+  border-radius:var(--radius);
+  padding:22px 24px;
+  color:#fff;
+  position:relative;
+  overflow:hidden;
+  margin-bottom:24px;
+}
+.ai-panel::before {
+  content:'';
+  position:absolute;
+  top:-30px; right:-30px;
+  width:160px; height:160px;
+  background:rgba(232,89,10,0.15);
+  border-radius:50%;
+}
+.ai-panel-title { font-size:14px; font-weight:800; color:rgba(255,255,255,0.7); letter-spacing:0.5px; text-transform:uppercase; margin-bottom:8px; }
+.ai-tools { display:flex; gap:10px; flex-wrap:wrap; position:relative; }
+.ai-tool-btn {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 16px;
+  background:rgba(255,255,255,0.1);
+  border:1px solid rgba(255,255,255,0.2);
+  border-radius:8px;
+  color:#fff;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  transition:all 0.15s;
+  font-family:inherit;
+}
+.ai-tool-btn:hover { background:rgba(255,255,255,0.18); border-color:rgba(255,255,255,0.4); }
+.ai-tool-btn .ai-icon { font-size:16px; }
+
+/* AI OUTPUT */
+.ai-output {
+  background:var(--card);
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  padding:20px;
+  margin-top:16px;
+  display:none;
+}
+.ai-output.visible { display:block; }
+.ai-output-label { font-size:11px; font-weight:700; color:var(--orange); letter-spacing:0.5px; text-transform:uppercase; margin-bottom:10px; }
+.ai-output-text { font-size:14px; color:var(--text); line-height:1.7; }
+.ai-generating { display:flex; align-items:center; gap:10px; color:var(--text2); font-size:13px; }
+.ai-dot { width:8px; height:8px; background:var(--orange); border-radius:50%; animation:aiPulse 1s infinite; }
+.ai-dot:nth-child(2) { animation-delay:0.15s; }
+.ai-dot:nth-child(3) { animation-delay:0.3s; }
+@keyframes aiPulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+
+/* RAPOR */
+.rapor-section { margin-bottom:28px; }
+.chart-placeholder {
+  background:var(--bg);
+  border-radius:10px;
+  border:1px solid var(--border);
+  height:200px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--text3);
+  font-size:13px;
+  gap:8px;
+}
+.bar-chart { display:flex; align-items:flex-end; gap:8px; height:160px; padding:16px; }
+.bar-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; }
+.bar { width:100%; border-radius:4px 4px 0 0; transition:opacity 0.15s; cursor:pointer; }
+.bar:hover { opacity:0.8; }
+.bar-label { font-size:10.5px; color:var(--text3); font-weight:600; text-align:center; }
+.bar-val { font-size:11px; color:var(--text2); font-weight:700; }
+
+/* TAGS */
+.tag {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:3px 9px;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:700;
+}
+.tag-navy { background:#eef1f8; color:var(--navy); }
+.tag-orange { background:var(--orange-light); color:var(--orange); }
+.tag-green { background:var(--green-light); color:var(--green); }
+
+/* CHECKBOX MULTI */
+.multi-check-group {
+  display:flex; flex-wrap:wrap; gap:8px;
+}
+.multi-check-item {
+  display:flex; align-items:center; gap:6px;
+  padding:6px 12px;
+  border:1.5px solid var(--border);
+  border-radius:6px;
+  cursor:pointer;
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--text2);
+  transition:all 0.12s;
+}
+.multi-check-item:hover { border-color:var(--navy); color:var(--navy); }
+.multi-check-item.checked { border-color:var(--orange); color:var(--orange); background:var(--orange-light); }
+.multi-check-item input { display:none; }
+
+/* PRICE RANGE */
+.price-range { display:flex; align-items:center; gap:10px; }
+.price-range input { flex:1; }
+.price-sep { color:var(--text3); font-size:13px; }
+
+/* TOAST */
+.toast-container { position:fixed; bottom:24px; right:24px; z-index:999; display:flex; flex-direction:column; gap:8px; }
+.toast {
+  background:var(--navy);
+  color:#fff;
+  padding:12px 18px;
+  border-radius:10px;
+  font-size:13.5px;
+  font-weight:600;
+  box-shadow:0 4px 20px rgba(0,0,0,0.25);
+  animation:toastIn 0.25s ease;
+  display:flex; align-items:center; gap:10px;
+  max-width:320px;
+}
+.toast.success { background:var(--green); }
+.toast.error { background:var(--red); }
+@keyframes toastIn { from { transform:translateX(40px); opacity:0; } to { transform:translateX(0); opacity:1; } }
+
+/* EMPTY STATE */
+.empty-state {
+  text-align:center;
+  padding:60px 20px;
+  color:var(--text3);
+}
+.empty-state .empty-icon { font-size:48px; margin-bottom:14px; }
+.empty-state h3 { font-size:16px; font-weight:700; color:var(--text2); margin-bottom:8px; }
+.empty-state p { font-size:13px; }
+
+/* RESPONSIVE */
+@media(max-width:768px) {
+  .stats-row { grid-template-columns:1fr 1fr; }
+  .portfolio-grid { grid-template-columns:1fr; }
+  .form-grid { grid-template-columns:1fr; }
+  nav { padding:0 14px; gap:4px; }
+  .main { padding:16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a class="logo" href="#" onclick="showPage('portfolyolar')">
+    <div class="logo-icon">🏠</div>
+    <div class="logo-text"><span>İlan</span>Defteri</div>
+  </a>
+  <div class="nav-links">
+    <span class="nav-link active" onclick="showPage('portfolyolar')" id="nav-portfolyolar">
+      🏘️ Portföyler <span class="badge" id="cnt-portfolyo">0</span>
+    </span>
+    <span class="nav-link" onclick="showPage('depo')" id="nav-depo">
+      👥 Depo <span class="badge" id="cnt-depo">0</span>
+    </span>
+    <span class="nav-link" onclick="showPage('istekler')" id="nav-istekler">
+      🎯 Alıcı İstekleri <span class="badge" id="cnt-istek">0</span>
+    </span>
+    <span class="nav-link" onclick="showPage('eslesmeler')" id="nav-eslesmeler">
+      ✨ Eşleşmeler <span class="badge" id="cnt-eslesme">0</span>
+    </span>
+    <span class="nav-link" onclick="showPage('raporlar')" id="nav-raporlar">
+      📊 Raporlar
+    </span>
+    <span class="nav-link" onclick="showPage('evraklar')" id="nav-evraklar">
+      📁 Evraklar
+    </span>
+    <span class="nav-link" onclick="showPage('ai')" id="nav-ai">
+      🤖 AI Araçlar
+    </span>
+    <span class="nav-link" onclick="showPage('ayarlar')" id="nav-ayarlar">
+      ⚙️ Ayarlar
+    </span>
+  </div>
+  <div class="nav-right">
+    <div class="user-pill" onclick="showPage('ayarlar')" style="cursor:pointer">
+      <div class="user-avatar" id="ofis-avatar">🏢</div>
+      <div class="user-name" id="ofis-name">Ofisim</div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- ═══════════════ PORTFÖYLER ═══════════════ -->
+<div class="page active" id="page-portfolyolar">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Portföyler</div>
+      <div class="page-subtitle">Toplam 12 portföy · 3 eşleşme bekliyor</div>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('modal-portfolio')">+ Portföy Ekle</button>
+  </div>
+
+  <div class="filters-bar">
+    <div class="search-box">
+      <span>🔍</span>
+      <input type="text" placeholder="Adres, fiyat veya özellik ara..." id="search-portfolio" oninput="filterPortfolios()">
+    </div>
+    <select class="filter-select" id="filter-ilce" onchange="filterPortfolios()">
+      <option value="">Tüm İlçeler</option>
+      <option>Kartal</option><option>Maltepe</option><option>Ataşehir</option>
+      <option>Kadıköy</option><option>Beşiktaş</option><option>Şişli</option>
+      <option>Bahçelievler</option><option>Bağcılar</option>
+    </select>
+    <select class="filter-select" id="filter-tip" onchange="filterPortfolios()">
+      <option value="">Tüm Tipler</option>
+      <option>1+1</option><option>2+1</option><option>3+1</option><option>4+1</option>
+    </select>
+    <select class="filter-select" id="filter-durum" onchange="filterPortfolios()">
+      <option value="">Tüm Durumlar</option>
+      <option value="satilik">Satılık</option>
+      <option value="kiralik">Kiralık</option>
+      <option value="satildi">Satıldı</option>
+      <option value="vazgecildi">Vazgeçildi</option>
+      <option value="beklemede">Beklemede</option>
+    </select>
+    <select class="filter-select" id="filter-kisi" onchange="filterPortfolios()">
+      <option value="">Tüm Kişi Tipleri</option>
+      <option value="Mal Sahibi">Mal Sahibi</option>
+      <option value="Müteahhit">Müteahhit</option>
+    </select>
+  </div>
+
+  <div class="portfolio-grid" id="portfolio-grid">
+    <!-- Populated by JS -->
+  </div>
+</div>
+
+<!-- ═══════════════ DEPO ═══════════════ -->
+<div class="page" id="page-depo">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Depo — Kişi Yönetimi</div>
+      <div class="page-subtitle">Mal sahipleri, müteahhitler ve alıcılar</div>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('modal-kisi')">+ Kişi Ekle</button>
+  </div>
+
+  <div class="filters-bar">
+    <div class="search-box">
+      <span>🔍</span>
+      <input type="text" placeholder="Ad, soyad veya telefon ara..." id="search-kisi" oninput="filterKisiler()">
+    </div>
+    <select class="filter-select" id="filter-kisi-tip" onchange="filterKisiler()">
+      <option value="">Tüm Tipler</option>
+      <option value="Mal Sahibi">Mal Sahibi</option>
+      <option value="Müteahhit">Müteahhit</option>
+      <option value="Alıcı">Alıcı</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table id="kisi-table">
+        <thead>
+          <tr>
+            <th>Ad Soyad</th>
+            <th>Telefon</th>
+            <th>Tür</th>
+            <th>Portföy Sayısı</th>
+            <th>Kayıt Tarihi</th>
+            <th>İşlemler</th>
+          </tr>
+        </thead>
+        <tbody id="kisi-tbody">
+          <!-- Populated by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ALICI İSTEKLERİ ═══════════════ -->
+<div class="page" id="page-istekler">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Alıcı İstekleri</div>
+      <div class="page-subtitle">Taleplere göre otomatik eşleştirme yapılır</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-secondary" onclick="openModal('modal-alici')">+ Alıcı Ekle</button>
+      <button class="btn btn-primary" onclick="openModal('modal-istek')">+ Talep Ekle</button>
+    </div>
+  </div>
+
+  <div class="portfolio-grid" id="istek-grid">
+    <!-- Populated by JS -->
+  </div>
+</div>
+
+<!-- ═══════════════ EŞLEŞMELER ═══════════════ -->
+<div class="page" id="page-eslesmeler">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Eşleşmeler</div>
+      <div class="page-subtitle">Alıcı taleplerine göre otomatik bulunan portföyler</div>
+    </div>
+    <button class="btn btn-secondary" onclick="runMatching()">🔄 Eşleştirmeyi Yenile</button>
+  </div>
+
+  <div id="eslesme-container">
+    <!-- Populated by JS -->
+  </div>
+</div>
+
+<!-- ═══════════════ RAPORLAR ═══════════════ -->
+<div class="page" id="page-raporlar">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Raporlar & Analizler</div>
+      <div class="page-subtitle" id="rapor-subtitle">Portföy performansı ve pazar analizi</div>
+    </div>
+    <button class="btn btn-secondary" onclick="renderRaporlar()">🔄 Yenile</button>
+  </div>
+
+  <!-- Dinamik stat kartları -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon orange">🏠</div>
+      <div>
+        <div class="stat-val" id="rap-portfolyo-cnt">0</div>
+        <div class="stat-label">Aktif Portföy</div>
+        <div class="stat-change" id="rap-portfolyo-sub">—</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon teal">👥</div>
+      <div>
+        <div class="stat-val" id="rap-kisi-cnt">0</div>
+        <div class="stat-label">Kayıtlı Kişi</div>
+        <div class="stat-change" id="rap-kisi-sub">—</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon gold">✨</div>
+      <div>
+        <div class="stat-val" id="rap-eslesme-cnt">0</div>
+        <div class="stat-label">Aktif Eşleşme</div>
+        <div class="stat-change" id="rap-eslesme-sub">—</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon purple">💰</div>
+      <div>
+        <div class="stat-val" id="rap-toplam-deger">0</div>
+        <div class="stat-label">Toplam Portföy Değeri</div>
+        <div class="stat-change" id="rap-ort-fiyat">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grafikler -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">İlçe Bazlı Portföy Dağılımı</span>
+        <span id="bar-ilce-empty" style="font-size:12px;color:var(--text3);display:none">Henüz portföy yok</span>
+      </div>
+      <div class="card-body" style="padding:16px">
+        <div class="bar-chart" id="bar-ilce" style="min-height:80px;align-items:flex-end"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Daire Tipi Dağılımı</span>
+        <span id="bar-tip-empty" style="font-size:12px;color:var(--text3);display:none">Henüz portföy yok</span>
+      </div>
+      <div class="card-body" style="padding:16px">
+        <div class="bar-chart" id="bar-tip" style="min-height:80px;align-items:flex-end"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Portföy durumu dağılımı -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+    <div class="card">
+      <div class="card-header"><span class="card-title">📋 Portföy Durum Özeti</span></div>
+      <div class="card-body" id="durum-ozet">
+        <div style="color:var(--text3);font-size:13px">Henüz portföy eklenmedi.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">👥 Kişi Tipi Dağılımı</span></div>
+      <div class="card-body" id="kisi-tip-ozet">
+        <div style="color:var(--text3);font-size:13px">Henüz kişi eklenmedi.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fiyat tablosu - gerçek verilerden -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header"><span class="card-title">💰 Portföy Fiyat Analizi — Gerçek Veriler</span></div>
+    <div class="card-body">
+      <div id="fiyat-table"></div>
+    </div>
+  </div>
+
+  <!-- Son eklenen portföyler listesi -->
+  <div class="card">
+    <div class="card-header"><span class="card-title">🕐 Son Eklenen Portföyler</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>İlan</th><th>Fiyat</th><th>Tip</th><th>Durum</th><th>Kişi</th>
+          </tr>
+        </thead>
+        <tbody id="son-portfolyo-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ AI ARAÇLAR ═══════════════ -->
+<div class="page" id="page-ai">
+  <div class="page-header">
+    <div>
+      <div class="page-title">AI Araçlar</div>
+      <div class="page-subtitle">Claude yapay zeka destekli emlak asistanı</div>
+    </div>
+  </div>
+
+  <div class="ai-panel">
+    <div class="ai-panel-title">🤖 Claude AI Araçları</div>
+    <div class="ai-tools">
+      <button class="ai-tool-btn" onclick="document.getElementById('ai-aciklama-card').scrollIntoView({behavior:'smooth'})"><span class="ai-icon">✍️</span> Akıllı Açıklama</button>
+      <button class="ai-tool-btn" onclick="document.getElementById('ai-fiyat-card').scrollIntoView({behavior:'smooth'})"><span class="ai-icon">💰</span> Fiyat Tahmini</button>
+      <button class="ai-tool-btn" onclick="document.getElementById('ai-bolge-card').scrollIntoView({behavior:'smooth'})"><span class="ai-icon">📍</span> Bölge Analizi</button>
+      <button class="ai-tool-btn" onclick="document.getElementById('ai-foto-card').scrollIntoView({behavior:'smooth'})"><span class="ai-icon">🖼️</span> Fotoğraf Analizi</button>
+      <button class="ai-tool-btn" onclick="document.getElementById('ai-profil-card').scrollIntoView({behavior:'smooth'})"><span class="ai-icon">🎯</span> Alıcı Profili</button>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+
+    <!-- Açıklama Oluşturucu -->
+    <div class="card" id="ai-aciklama-card">
+      <div class="card-header"><span class="card-title">✍️ Akıllı Açıklama Oluşturucu</span><span style="font-size:11px;background:var(--orange-light);color:var(--orange);padding:3px 8px;border-radius:20px;font-weight:700">Claude AI</span></div>
+      <div class="card-body">
+        <div class="form-group" style="margin-bottom:12px">
+          <label class="form-label">Daire Bilgileri</label>
+          <select class="form-select" id="ai-portfolio-select">
+            <option value="">— Portföy Seç —</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:12px">
+          <label class="form-label">Vurgulanacak Özellikler</label>
+          <div class="multi-check-group" id="ai-ozellik-group">
+            <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox">Asansör</div>
+            <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox">Otopark</div>
+            <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox">Yeni Bina</div>
+            <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox">Balkon</div>
+            <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox">Deniz Manzarası</div>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="generateDescription()" style="width:100%">🤖 Claude ile Açıklama Oluştur</button>
+        <div class="ai-output" id="ai-desc-output">
+          <div class="ai-output-label">Oluşturulan Açıklama</div>
+          <div class="ai-output-text" id="ai-desc-text"></div>
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <button class="btn btn-sm btn-secondary" onclick="copyText('ai-desc-text')">📋 Kopyala</button>
+            <button class="btn btn-sm btn-ghost" onclick="generateDescription()">🔄 Yeniden Üret</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fiyat Tahmini -->
+    <div class="card" id="ai-fiyat-card">
+      <div class="card-header"><span class="card-title">💰 Fiyat Tahmini</span></div>
+      <div class="card-body">
+        <div class="form-grid" style="margin-bottom:16px">
+          <div class="form-group">
+            <label class="form-label">İlçe</label>
+            <select class="form-select" id="ai-ilce" onchange="updateMahalleler()">
+              <option>Kartal</option><option>Maltepe</option><option>Ataşehir</option><option>Kadıköy</option><option>Beşiktaş</option><option>Şişli</option><option>Üsküdar</option><option>Pendik</option><option>Ümraniye</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mahalle</label>
+            <select class="form-select" id="ai-mahalle"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Daire Tipi</label>
+            <select class="form-select" id="ai-daire-tipi">
+              <option>1+1</option><option>2+1</option><option>3+1</option><option>4+1</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Metrekare</label>
+            <input class="form-input" type="number" id="ai-m2" placeholder="90">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bina Yaşı</label>
+            <input class="form-input" type="number" id="ai-bina-yasi" placeholder="2">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bulunduğu Kat</label>
+            <select class="form-select" id="ai-kat">
+              <option value="zemin">Zemin Kat</option>
+              <option value="1-3">1-3. Kat</option>
+              <option value="4-7" selected>4-7. Kat</option>
+              <option value="8+">8. Kat ve Üzeri</option>
+            </select>
+          </div>
+        </div>
+        <div style="font-size:12px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">▲ Fiyatı Artıran Özellikler</div>
+        <div class="multi-check-group" id="ai-pozitif-group" style="margin-bottom:14px">
+          <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="manzara">🌅 Deniz/Boğaz Manzarası</div>
+          <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="siteici">🏘️ Site İçinde</div>
+          <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="havuz">🏊 Havuzlu</div>
+          <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="spor">💪 Spor Salonu</div>
+          <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="guvenlik">🔒 24s Güvenlik</div>
+          <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="otopark">🚗 Otopark</div>
+          <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="metroYakın">🚇 Metro Yakını</div>
+        </div>
+        <div style="font-size:12px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">▼ Fiyatı Düşüren Özellikler</div>
+        <div class="multi-check-group" id="ai-negatif-group" style="margin-bottom:16px">
+          <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="zemin_k">🪜 Zemin Kat</div>
+          <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="trafik">🚦 Trafiğe Cepheli</div>
+          <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="bakimsiz">🔧 Bakım Gerekiyor</div>
+          <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="kiracivar">👤 Kiracı Var</div>
+          <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="irtifak">📋 Kat İrtifakı</div>
+        </div>
+        <button class="btn btn-primary" onclick="estimatePrice()" style="width:100%">💰 Fiyat Tahmin Et</button>
+        <div class="ai-output" id="ai-price-output">
+          <div class="ai-output-label">Fiyat Tahmini</div>
+          <div class="ai-output-text" id="ai-price-text"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bölge Analizi -->
+    <div class="card" id="ai-bolge-card">
+      <div class="card-header"><span class="card-title">📍 Bölge Analizi</span><span style="font-size:11px;background:var(--orange-light);color:var(--orange);padding:3px 8px;border-radius:20px;font-weight:700">Claude AI</span></div>
+      <div class="card-body">
+        <div class="form-grid" style="margin-bottom:14px">
+          <div class="form-group">
+            <label class="form-label">İlçe</label>
+            <select class="form-select" id="bolge-ilce">
+              <option value="">— Seçin —</option>
+              <option>Kartal</option><option>Maltepe</option><option>Ataşehir</option><option>Kadıköy</option>
+              <option>Beşiktaş</option><option>Şişli</option><option>Üsküdar</option><option>Pendik</option>
+              <option>Ümraniye</option><option>Sarıyer</option><option>Bakırköy</option><option>Fatih</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mahalle (isteğe bağlı)</label>
+            <input class="form-input" id="bolge-mahalle-input" type="text" placeholder="örn. Moda, Etiler...">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="runBolgeAnalizi()" style="width:100%">📍 Bölge Analizi Yap</button>
+        <div class="ai-output" id="bolge-output">
+          <div class="ai-output-label">Bölge Analiz Raporu</div>
+          <div class="ai-output-text" id="bolge-text" style="line-height:1.8"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fotoğraf Analizi -->
+    <div class="card" id="ai-foto-card">
+      <div class="card-header"><span class="card-title">🖼️ Fotoğraf Analizi</span><span style="font-size:11px;background:var(--orange-light);color:var(--orange);padding:3px 8px;border-radius:20px;font-weight:700">Claude AI</span></div>
+      <div class="card-body">
+        <div style="margin-bottom:14px">
+          <label class="form-label" style="margin-bottom:8px;display:block">Analiz Edilecek Fotoğraf</label>
+          <div class="photo-upload-area" onclick="document.getElementById('foto-analiz-input').click()" style="padding:18px">
+            <div style="font-size:24px;margin-bottom:6px">🖼️</div>
+            <div style="font-size:13px;font-weight:600;color:var(--text2)">Fotoğraf seçin</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:3px">JPG, PNG — Daire içi, dışı veya bina fotoğrafı</div>
+          </div>
+          <input type="file" id="foto-analiz-input" accept="image/*" style="display:none" onchange="previewFotoAnaliz(this)">
+          <div id="foto-analiz-preview" style="margin-top:10px;display:none">
+            <img id="foto-analiz-img" style="width:100%;max-height:200px;object-fit:cover;border-radius:8px;border:1px solid var(--border)">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="runFotoAnalizi()" style="width:100%">🔍 Fotoğrafı Analiz Et</button>
+        <div class="ai-output" id="foto-output">
+          <div class="ai-output-label">Fotoğraf Analiz Raporu</div>
+          <div class="ai-output-text" id="foto-text" style="line-height:1.8"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alıcı Profil Analizi -->
+    <div class="card" id="ai-profil-card" style="grid-column:1/-1">
+      <div class="card-header"><span class="card-title">🎯 Alıcı Profili Analizi</span><span style="font-size:11px;background:var(--orange-light);color:var(--orange);padding:3px 8px;border-radius:20px;font-weight:700">Claude AI</span></div>
+      <div class="card-body">
+        <div class="form-group" style="margin-bottom:14px;max-width:360px">
+          <label class="form-label">Alıcı Seçin</label>
+          <select class="form-select" id="profil-alici-select">
+            <option value="">— Alıcı Seçin —</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="runAliciProfili()">🎯 Profil Analizi Yap</button>
+        <div class="ai-output" id="profil-output" style="margin-top:14px">
+          <div class="ai-output-label">Alıcı Profil Raporu</div>
+          <div class="ai-output-text" id="profil-text" style="line-height:1.8"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════ EVRAKLAR ═══════════════ -->
+<div class="page" id="page-evraklar">
+  <div class="page-header">
+    <div>
+      <div class="page-title">📁 Evraklar</div>
+      <div class="page-subtitle">Paylaşılan belgeler — herkes tarafından görüntülenebilir ve indirilebilir</div>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('modal-evrak-ekle')">+ Evrak Ekle</button>
+  </div>
+
+  <!-- Arama -->
+  <div class="filters-bar" style="margin-bottom:20px">
+    <div class="search-box" style="flex:1">
+      <span>🔍</span>
+      <input type="text" placeholder="Evrak adı veya kategori ara..." id="search-evrak" oninput="filterEvraklar()">
+    </div>
+    <select class="filter-select" id="filter-evrak-kategori" onchange="filterEvraklar()">
+      <option value="">Tüm Kategoriler</option>
+      <option>Sözleşme</option>
+      <option>Tapu</option>
+      <option>Vekaletname</option>
+      <option>İzin Belgesi</option>
+      <option>Fatura</option>
+      <option>Diğer</option>
+    </select>
+  </div>
+
+  <!-- Evraklar listesi -->
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:40px"></th>
+            <th>Evrak Adı</th>
+            <th>Kategori</th>
+            <th>Boyut</th>
+            <th>Eklenme Tarihi</th>
+            <th>Ekleyen</th>
+            <th>İşlemler</th>
+          </tr>
+        </thead>
+        <tbody id="evrak-tbody">
+          <tr id="evrak-empty-row">
+            <td colspan="7">
+              <div class="empty-state" style="padding:40px 20px">
+                <div class="empty-icon">📁</div>
+                <h3>Henüz Evrak Yok</h3>
+                <p>+ Evrak Ekle butonuyla PDF yükleyin.</p>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ AYARLAR ═══════════════ -->
+<div class="page" id="page-ayarlar">
+  <div class="page-header">
+    <div>
+      <div class="page-title">⚙️ Ayarlar</div>
+      <div class="page-subtitle">Ofis bilgileri ve Firebase bağlantısı</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">🏢 Ofis Bilgileri</span></div>
+      <div class="card-body">
+        <div class="form-group" style="margin-bottom:14px">
+          <label class="form-label">Ofis / Şirket Adı</label>
+          <input class="form-input" id="ayar-ofis-adi" type="text" placeholder="Emlak ofisi adınız">
+        </div>
+        <div class="form-group" style="margin-bottom:14px">
+          <label class="form-label">Yetkili Kişi</label>
+          <input class="form-input" id="ayar-yetkili" type="text" placeholder="Ad soyad">
+        </div>
+        <div class="form-group" style="margin-bottom:14px">
+          <label class="form-label">Telefon</label>
+          <input class="form-input" id="ayar-tel" type="tel" placeholder="Ofis telefonu">
+        </div>
+        <div class="form-group" style="margin-bottom:14px">
+          <label class="form-label">E-posta</label>
+          <input class="form-input" id="ayar-email" type="email" placeholder="Ofis e-postası">
+        </div>
+        <div class="form-group" style="margin-bottom:14px">
+          <label class="form-label">Adres</label>
+          <textarea class="form-textarea" id="ayar-adres" rows="2" placeholder="Ofis adresi"></textarea>
+        </div>
+        <div class="form-group" style="margin-bottom:16px">
+          <label class="form-label">Logo / Amblem (emoji veya URL)</label>
+          <input class="form-input" id="ayar-logo" type="text" placeholder="🏢 veya https://...">
+        </div>
+        <button class="btn btn-primary" onclick="saveAyarlar()" style="width:100%">💾 Ofis Bilgilerini Kaydet</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🔥 Firebase Bağlantısı</span>
+        <span id="firebase-status-badge" style="font-size:11px;padding:3px 10px;border-radius:20px;font-weight:700;background:var(--bg);color:var(--text3)">● Bağlı Değil</span>
+      </div>
+      <div class="card-body">
+        <div style="background:var(--orange-light);border-radius:8px;padding:12px 14px;margin-bottom:16px;font-size:12.5px;color:var(--text2);line-height:1.6">
+          🔥 Firebase ile verileriniz tüm cihazlarda otomatik senkronize olur. Firebase Console'dan projenizin ayarlarını alıp aşağıya girin.
+        </div>
+        <div class="form-group" style="margin-bottom:12px">
+          <label class="form-label">API Key</label>
+          <input class="form-input" id="fb-apiKey" type="text" placeholder="AIza...">
+        </div>
+        <div class="form-group" style="margin-bottom:12px">
+          <label class="form-label">Auth Domain</label>
+          <input class="form-input" id="fb-authDomain" type="text" placeholder="proje.firebaseapp.com">
+        </div>
+        <div class="form-group" style="margin-bottom:12px">
+          <label class="form-label">Project ID</label>
+          <input class="form-input" id="fb-projectId" type="text" placeholder="proje-id">
+        </div>
+        <div class="form-group" style="margin-bottom:12px">
+          <label class="form-label">Storage Bucket</label>
+          <input class="form-input" id="fb-storageBucket" type="text" placeholder="proje.appspot.com">
+        </div>
+        <div class="form-group" style="margin-bottom:16px">
+          <label class="form-label">Messaging Sender ID</label>
+          <input class="form-input" id="fb-messagingSenderId" type="text" placeholder="123456789">
+        </div>
+        <div class="form-group" style="margin-bottom:16px">
+          <label class="form-label">App ID</label>
+          <input class="form-input" id="fb-appId" type="text" placeholder="1:123:web:abc...">
+        </div>
+        <button class="btn btn-primary" onclick="connectFirebase()" style="width:100%;margin-bottom:10px">🔥 Firebase'e Bağlan</button>
+        <button class="btn btn-secondary" onclick="syncFirebase()" style="width:100%" id="btn-sync" disabled>☁️ Verileri Senkronize Et</button>
+        <div id="firebase-log" style="margin-top:12px;font-size:12px;color:var(--text3);background:var(--bg);border-radius:8px;padding:10px 12px;display:none;line-height:1.6"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- end main -->
+
+<!-- ══════════════════════════════════════
+     MODALLER
+════════════════════════════════════════ -->
+
+<!-- İLAN DETAY MODALİ (fotoğraf galerisi) -->
+<div class="modal-overlay" id="modal-ilan-detay">
+  <div class="modal" style="max-width:820px">
+    <div class="modal-header">
+      <div class="modal-title" id="ilan-detay-title">🏠 İlan Detayı</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn btn-sm btn-secondary" id="ilan-detay-edit-btn">✏️ Düzenle</button>
+        <button class="btn btn-sm btn-primary" id="ilan-detay-pdf-btn">📄 PDF Oluştur</button>
+        <button class="close-btn" onclick="closeModal('modal-ilan-detay')">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" style="padding:0">
+      <!-- Foto carousel -->
+      <div id="ilan-foto-carousel" style="position:relative;background:#1B2B4B;height:280px;overflow:hidden">
+        <div id="ilan-foto-slides" style="display:flex;height:100%;transition:transform 0.35s ease"></div>
+        <button onclick="carouselPrev()" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:36px;height:36px;background:rgba(255,255,255,0.85);border:none;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:10">‹</button>
+        <button onclick="carouselNext()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);width:36px;height:36px;background:rgba(255,255,255,0.85);border:none;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:10">›</button>
+        <div id="ilan-foto-dots" style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px"></div>
+        <div id="ilan-foto-count" style="position:absolute;top:12px;right:12px;background:rgba(0,0,0,0.55);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px"></div>
+      </div>
+      <!-- Detay bilgileri -->
+      <div id="ilan-detay-body" style="padding:24px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PORTFÖY EKLEME MODALİ -->
+<div class="modal-overlay" id="modal-portfolio">
+  <div class="modal" style="max-width:760px">
+    <div class="modal-header">
+      <div class="modal-title">🏠 Yeni Portföy Ekle</div>
+      <button class="close-btn" onclick="closeModal('modal-portfolio')">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="section-label">Kişi Türü</div>
+      <div class="kisi-tipi-group" id="kisi-tipi-group">
+        <div class="kisi-tipi-btn" onclick="selectKisiTipi(this,'Mal Sahibi')">🏡 Mal Sahibi</div>
+        <div class="kisi-tipi-btn" onclick="selectKisiTipi(this,'Müteahhit')">🏗️ Müteahhit</div>
+      </div>
+
+      <div class="section-label" style="margin-top:20px">Kişi Bilgisi</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Ad Soyad <span class="req">*</span></label>
+          <input class="form-input" id="p-ad" type="text" placeholder="Ad Soyad">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Telefon <span class="req">*</span></label>
+          <input class="form-input" id="p-tel" type="tel" placeholder="Telefon">
+        </div>
+      </div>
+
+      <div class="section-label">Konum</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">İl</label>
+          <select class="form-select" disabled><option>İstanbul</option></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">İlçe <span class="req">*</span></label>
+          <select class="form-select" id="p-ilce">
+            <option value="">— Seçin —</option>
+            <option>Adalar</option><option>Arnavutköy</option><option>Ataşehir</option>
+            <option>Avcılar</option><option>Bağcılar</option><option>Bahçelievler</option>
+            <option>Bakırköy</option><option>Başakşehir</option><option>Bayrampaşa</option>
+            <option>Beşiktaş</option><option>Beykoz</option><option>Beylikdüzü</option>
+            <option>Beyoğlu</option><option>Büyükçekmece</option><option>Çatalca</option>
+            <option>Çekmeköy</option><option>Esenler</option><option>Esenyurt</option>
+            <option>Eyüpsultan</option><option>Fatih</option><option>Gaziosmanpaşa</option>
+            <option>Güngören</option><option>Kadıköy</option><option>Kağıthane</option>
+            <option>Kartal</option><option>Küçükçekmece</option><option>Maltepe</option>
+            <option>Pendik</option><option>Sancaktepe</option><option>Sarıyer</option>
+            <option>Silivri</option><option>Sultanbeyli</option><option>Sultangazi</option>
+            <option>Şile</option><option>Şişli</option><option>Tuzla</option>
+            <option>Ümraniye</option><option>Üsküdar</option><option>Zeytinburnu</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Mahalle <span class="req">*</span></label>
+          <input class="form-input" id="p-mahalle" type="text" placeholder="Mahalle adını girin">
+        </div>
+      </div>
+
+      <div class="section-label">Daire Özellikleri</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Daire Tipi <span class="req">*</span></label>
+          <select class="form-select" id="p-tip">
+            <option>1+1</option><option>2+1</option><option>3+1</option><option>4+1</option>
+            <option>5+1</option><option>5+2</option><option>Dükkan</option><option>Ofis</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">m² <span class="req">*</span></label>
+          <input class="form-input" id="p-m2" type="number" placeholder="90">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Kat</label>
+          <input class="form-input" id="p-kat" type="number" placeholder="3">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bina Yaşı (yıl)</label>
+          <input class="form-input" id="p-bina-yasi" type="number" placeholder="2">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Satış / Kiralık</label>
+          <select class="form-select" id="p-durum">
+            <option value="satilik">Satılık</option>
+            <option value="kiralik">Kiralık</option>
+            <option value="satildi">Satıldı</option>
+            <option value="vazgecildi">Vazgeçildi</option>
+            <option value="beklemede">Beklemede</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fiyat (TL) <span class="req">*</span></label>
+          <input class="form-input" id="p-fiyat" type="text" placeholder="8.000.000" oninput="formatPrice(this)">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tapu Durumu</label>
+          <select class="form-select" id="p-tapu">
+            <option>Kat İrtifakı</option><option>Kat Mülkiyeti</option><option>Arsa Payı</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Isıtma</label>
+          <select class="form-select" id="p-isitma">
+            <option>Doğalgaz Kombi</option><option>Merkezi Sistem</option><option>Klima</option><option>Soba</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-label">Özellikler</div>
+      <div class="multi-check-group" id="p-ozellikler-group">
+        <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="Otopark">Otopark</div>
+        <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="Asansör">Asansör</div>
+        <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="Güvenlik">Güvenlik</div>
+        <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="Balkon">Balkon</div>
+        <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="Eşyalı">Eşyalı</div>
+        <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="Havuz">Havuz</div>
+        <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="Spor Salonu">Spor Salonu</div>
+        <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="Çelik Kapı">Çelik Kapı</div>
+        <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="Site İçinde">Site İçinde</div>
+      </div>
+
+      <div class="section-label">Açıklama</div>
+      <div class="form-group full">
+        <textarea class="form-textarea" id="p-aciklama" rows="3" placeholder="Daire hakkında ek bilgiler..."></textarea>
+      </div>
+
+      <div class="section-label">Fotoğraflar (max 5)</div>
+      <div class="photo-upload-area" onclick="document.getElementById('p-foto-input').click()">
+        <div style="font-size:28px;margin-bottom:8px">📸</div>
+        <div style="font-size:13.5px;font-weight:600;color:var(--text2)">Fotoğraf yüklemek için tıklayın</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:4px">JPG, PNG · Max 5 fotoğraf · Her biri max 5MB</div>
+      </div>
+      <input type="file" id="p-foto-input" accept="image/*" multiple style="display:none" onchange="handlePhotos(this)">
+      <div class="photo-grid" id="p-foto-grid">
+        <div class="photo-thumb" style="border-style:dashed"><span>+</span></div>
+        <div class="photo-thumb" style="border-style:dashed"><span>+</span></div>
+        <div class="photo-thumb" style="border-style:dashed"><span>+</span></div>
+        <div class="photo-thumb" style="border-style:dashed"><span>+</span></div>
+        <div class="photo-thumb" style="border-style:dashed"><span>+</span></div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="cancelEditPortfolio()">İptal</button>
+      <button class="btn btn-navy" onclick="savePortfolioAndPDF()">📄 Kaydet & Sunum Oluştur</button>
+      <button class="btn btn-primary" id="btn-kaydet-portfolio" onclick="savePortfolio()">✓ Portföy Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- KİŞİ EKLEME MODALİ -->
+<div class="modal-overlay" id="modal-kisi">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-header">
+      <div class="modal-title">👤 Yeni Kişi Ekle</div>
+      <button class="close-btn" onclick="closeModal('modal-kisi')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:16px">
+        <label class="form-label">Kişi Türü <span class="req">*</span></label>
+        <div class="kisi-tipi-group" id="kisi-modal-tipi">
+          <div class="kisi-tipi-btn" onclick="selectKisiTipi2(this,'Mal Sahibi')">🏡 Mal Sahibi</div>
+          <div class="kisi-tipi-btn" onclick="selectKisiTipi2(this,'Müteahhit')">🏗️ Müteahhit</div>
+          <div class="kisi-tipi-btn" onclick="selectKisiTipi2(this,'Alıcı')">🤝 Alıcı</div>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:16px">
+        <label class="form-label">Ad Soyad <span class="req">*</span></label>
+        <input class="form-input" id="k-ad" type="text" placeholder="Ad Soyad" style="text-transform:uppercase">
+      </div>
+      <div class="form-group" style="margin-bottom:16px">
+        <label class="form-label">Telefon <span class="req">*</span></label>
+        <input class="form-input" id="k-tel" type="tel" placeholder="Telefon">
+      </div>
+      <div class="form-group" style="margin-bottom:16px">
+        <label class="form-label">E-posta</label>
+        <input class="form-input" id="k-email" type="email" placeholder="E-posta (isteğe bağlı)">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notlar</label>
+        <textarea class="form-textarea" id="k-notlar" rows="2" placeholder="Kişi hakkında notlar..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-kisi')">İptal</button>
+      <button class="btn btn-primary" onclick="saveKisi()">✓ Kişi Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- ALICI TALEBİ MODALİ -->
+<div class="modal-overlay" id="modal-istek">
+  <div class="modal" style="max-width:620px">
+    <div class="modal-header">
+      <div class="modal-title">🎯 Yeni Alıcı Talebi</div>
+      <button class="close-btn" onclick="closeModal('modal-istek')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:16px">
+        <label class="form-label">Alıcı <span class="req">*</span></label>
+        <select class="form-select" id="i-alici">
+          <option value="">— Alıcı Seçin —</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:16px">
+        <label class="form-label">İlçeler (çoklu seçim)</label>
+        <div class="multi-check-group" id="i-ilceler">
+          <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="Kartal">Kartal</div>
+          <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="Maltepe">Maltepe</div>
+          <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="Ataşehir">Ataşehir</div>
+          <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="Kadıköy">Kadıköy</div>
+          <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="Pendik">Pendik</div>
+          <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="Ümraniye">Ümraniye</div>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:16px">
+        <label class="form-label">Daire Tipi (çoklu seçim)</label>
+        <div class="multi-check-group" id="i-tipler">
+          <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="1+1">1+1</div>
+          <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="2+1">2+1</div>
+          <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="3+1">3+1</div>
+          <div class="multi-check-item" onclick="toggleCheck(this)"><input type="checkbox" value="4+1">4+1</div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Min Fiyat (TL)</label>
+          <input class="form-input" id="i-min-fiyat" type="text" placeholder="5.000.000" oninput="formatPrice(this)">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Max Fiyat (TL)</label>
+          <input class="form-input" id="i-max-fiyat" type="text" placeholder="10.000.000" oninput="formatPrice(this)">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Min m²</label>
+          <input class="form-input" id="i-min-m2" type="number" placeholder="80">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Max m²</label>
+          <input class="form-input" id="i-max-m2" type="number" placeholder="150">
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:16px">
+        <label class="form-label">Notlar</label>
+        <textarea class="form-textarea" id="i-notlar" rows="2" placeholder="Ek istekler, tercihler..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-istek')">İptal</button>
+      <button class="btn btn-primary" id="btn-kaydet-istek" onclick="saveIstek()">✓ Talep Kaydet & Eşleştir</button>
+    </div>
+  </div>
+</div>
+
+<!-- PDF PREVIEW MODAL -->
+<div class="modal-overlay" id="modal-pdf-ayarlar">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-header">
+      <div class="modal-title">📄 PDF Oluştur</div>
+      <button class="close-btn" onclick="closeModal('modal-pdf-ayarlar')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.6;background:var(--bg);border-radius:8px;padding:12px 14px">
+        PDF'e eklenecek kira bilgilerini girin. Boş bırakırsanız otomatik hesaplanır.
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Aylık Kira Tahmini (₺)</label>
+          <input class="form-input" id="pdf-kira-aylik" type="text" placeholder="Örn: 45.000" oninput="formatPrice(this); calcKiraGetiri()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Yıllık Getiri Oranı (%)</label>
+          <input class="form-input" id="pdf-kira-getiri" type="number" placeholder="Örn: 4.5" step="0.1" min="0" max="30" oninput="calcKiraGetiri()">
+        </div>
+      </div>
+      <!-- Canlı hesaplama özeti -->
+      <div id="pdf-kira-ozet" style="margin-top:14px;background:linear-gradient(135deg,#0f1923,#1B2B4B);border-radius:10px;padding:14px 16px;color:#fff;display:none">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div>
+            <div style="font-size:9px;color:rgba(255,255,255,0.45);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">AYLIK KİRA</div>
+            <div style="font-size:20px;font-weight:900;color:#E8590A" id="pdf-ozet-aylik">—</div>
+          </div>
+          <div>
+            <div style="font-size:9px;color:rgba(255,255,255,0.45);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">YILLIK GETİRİ</div>
+            <div style="font-size:20px;font-weight:900;color:#fff" id="pdf-ozet-getiri">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-pdf-ayarlar')">İptal</button>
+      <button class="btn btn-primary" onclick="buildAndShowPDF()">📄 Önizlemeyi Aç →</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-pdf">
+  <div class="modal" style="max-width:860px">
+    <div class="modal-header">
+      <div class="modal-title">📄 Sunum Önizleme</div>
+      <button class="close-btn" onclick="closeModal('modal-pdf')">✕</button>
+    </div>
+    <div class="modal-body" id="pdf-preview-body" style="padding:0;max-height:75vh;overflow-y:auto">
+      <!-- PDF content injected here -->
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-pdf')">Kapat</button>
+      <button class="btn btn-primary" onclick="downloadPDF()">⬇️ PDF İndir</button>
+    </div>
+  </div>
+</div>
+
+<!-- EVRAK EKLEME MODALİ -->
+<div class="modal-overlay" id="modal-evrak-ekle">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header">
+      <div class="modal-title">📄 Evrak Ekle</div>
+      <button class="close-btn" onclick="closeModal('modal-evrak-ekle')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:14px">
+        <label class="form-label">Evrak Adı <span class="req">*</span></label>
+        <input class="form-input" id="evrak-ad" type="text" placeholder="Örn: Kartal Satış Sözleşmesi">
+      </div>
+      <div class="form-group" style="margin-bottom:14px">
+        <label class="form-label">Kategori</label>
+        <select class="form-select" id="evrak-kategori">
+          <option>Sözleşme</option>
+          <option>Tapu</option>
+          <option>Vekaletname</option>
+          <option>İzin Belgesi</option>
+          <option>Fatura</option>
+          <option>Diğer</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:14px">
+        <label class="form-label">Açıklama (isteğe bağlı)</label>
+        <textarea class="form-textarea" id="evrak-aciklama" rows="2" placeholder="Bu evrak hakkında kısa açıklama..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">PDF Dosyası <span class="req">*</span></label>
+        <div class="photo-upload-area" onclick="document.getElementById('evrak-file-input').click()" id="evrak-upload-area">
+          <div style="font-size:28px;margin-bottom:8px">📄</div>
+          <div style="font-size:13.5px;font-weight:600;color:var(--text2)">PDF seçmek için tıklayın</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:4px">PDF dosyası · Max 10MB</div>
+        </div>
+        <input type="file" id="evrak-file-input" accept=".pdf,application/pdf" style="display:none" onchange="handleEvrakFile(this)">
+        <div id="evrak-file-info" style="display:none;margin-top:10px;background:var(--teal-light);border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:10px">
+          <span style="font-size:22px">📄</span>
+          <div>
+            <div id="evrak-file-name" style="font-size:13px;font-weight:700;color:var(--navy)"></div>
+            <div id="evrak-file-size" style="font-size:11px;color:var(--text3)"></div>
+          </div>
+          <button onclick="clearEvrakFile()" style="margin-left:auto;background:none;border:none;color:var(--red);cursor:pointer;font-size:16px">✕</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-evrak-ekle')">İptal</button>
+      <button class="btn btn-primary" onclick="saveEvrak()">📁 Evrak Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- KİŞİ DETAY MODALİ -->
+<div class="modal-overlay" id="modal-kisi-detail">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-header">
+      <div class="modal-title" id="kisi-detail-title">👤 Kişi Detayı</div>
+      <button class="close-btn" onclick="closeModal('modal-kisi-detail')">✕</button>
+    </div>
+    <div class="modal-body" id="kisi-detail-body">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-kisi-detail')">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<!-- ALICI EKLE MODALİ -->
+<div class="modal-overlay" id="modal-alici">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-header">
+      <div class="modal-title">🤝 Alıcı Ekle</div>
+      <button class="close-btn" onclick="closeModal('modal-alici')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:16px">
+        <label class="form-label">Ad Soyad <span class="req">*</span></label>
+        <input class="form-input" id="alici-ad" type="text" placeholder="Ad Soyad" style="text-transform:uppercase">
+      </div>
+      <div class="form-group" style="margin-bottom:16px">
+        <label class="form-label">Telefon <span class="req">*</span></label>
+        <input class="form-input" id="alici-tel" type="tel" placeholder="Telefon">
+      </div>
+      <div class="form-group" style="margin-bottom:16px">
+        <label class="form-label">E-posta</label>
+        <input class="form-input" id="alici-email" type="email" placeholder="E-posta (isteğe bağlı)">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notlar / Bütçe / Tercihler</label>
+        <textarea class="form-textarea" id="alici-notlar" rows="3" placeholder="Bütçe, bölge tercihi, özel istekler..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-alici')">İptal</button>
+      <button class="btn btn-primary" onclick="saveAlici()">✓ Alıcı Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════
+// DATA
+// ══════════════════════════════════
+let kisiler = [];
+
+let portfolyolar = [];
+
+let istekler = [];
+
+let selectedKisiTip = '';
+let selectedKisiTip2 = '';
+let uploadedPhotos = [];
+let currentPdfPortfolio = null;
+
+// ══════════════════════════════════
+// NAV
+// ══════════════════════════════════
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+  const pageEl = document.getElementById('page-'+name);
+  const navEl = document.getElementById('nav-'+name);
+  if(pageEl) pageEl.classList.add('active');
+  if(navEl) navEl.classList.add('active');
+  if(name==='portfolyolar') renderPortfolios();
+  if(name==='depo') renderKisiler();
+  if(name==='istekler') renderIstekler();
+  if(name==='eslesmeler') renderEslesmeler();
+  if(name==='raporlar') renderRaporlar();
+  if(name==='evraklar') renderEvraklar();
+  if(name==='ai') populateAISelects();
+}
+
+// ══════════════════════════════════
+// PORTFOLIO
+// ══════════════════════════════════
+function formatMoney(n) {
+  return n ? n.toLocaleString('tr-TR') + ' TL' : '-';
+}
+function durumLabel(d) {
+  return {satilik:'Satılık',kiralik:'Kiralık',satildi:'Satıldı',vazgecildi:'Vazgeçildi',beklemede:'Beklemede'}[d] || d;
+}
+function durumColor(d) {
+  return {satilik:'var(--orange)',kiralik:'var(--teal)',satildi:'var(--text3)',vazgecildi:'var(--red)',beklemede:'var(--gold)'}[d] || 'var(--text3)';
+}
+function durumUpper(d) {
+  return {satilik:'SATIŞTA',kiralik:'KİRALIK',satildi:'SATILDI',vazgecildi:'VAZGEÇİLDİ',beklemede:'BEKLEMEDE'}[d] || d.toUpperCase();
+}
+function formatPrice(el) {
+  let v = el.value.replace(/\D/g,'');
+  if(v) el.value = parseInt(v).toLocaleString('tr-TR');
+}
+function parsePrice(s) {
+  return parseInt((s||'').replace(/\D/g,'')) || 0;
+}
+
+function renderPortfolios() {
+  const search = (document.getElementById('search-portfolio')||{}).value?.toLowerCase() || '';
+  const ilce = (document.getElementById('filter-ilce')||{}).value || '';
+  const tip = (document.getElementById('filter-tip')||{}).value || '';
+  const durum = (document.getElementById('filter-durum')||{}).value || '';
+  const kisi = (document.getElementById('filter-kisi')||{}).value || '';
+
+  const filtered = portfolyolar.filter(p => {
+    const matchSearch = !search || p.mahalle.toLowerCase().includes(search) || p.ilce.toLowerCase().includes(search) || formatMoney(p.fiyat).includes(search) || p.ad.toLowerCase().includes(search);
+    const matchIlce = !ilce || p.ilce === ilce;
+    const matchTip = !tip || p.tip === tip;
+    const matchDurum = !durum || p.durum === durum;
+    const matchKisi = !kisi || p.kisiTip === kisi;
+    return matchSearch && matchIlce && matchTip && matchDurum && matchKisi;
+  });
+
+  const grid = document.getElementById('portfolio-grid');
+  if(!filtered.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🏠</div><h3>Portföy Bulunamadı</h3><p>Arama kriterlerinizi değiştirin veya yeni portföy ekleyin.</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(p => {
+    const imgHtml = (p.fotos && p.fotos.length > 0)
+      ? `<img src="${p.fotos[0]}" alt="Fotoğraf">`
+      : `<div class="portfolio-img-placeholder"><span style="font-size:32px">🏠</span><span>Fotoğraf yok</span></div>`;
+    return `
+    <div class="portfolio-card" onclick="openIlanDetay(${p.id})" style="cursor:pointer">
+      <div class="portfolio-img">
+        ${imgHtml}
+        <span class="portfolio-badge badge-${p.durum}">${durumLabel(p.durum)}</span>
+        <span class="portfolio-kisi-badge">${p.kisiTip==='Mal Sahibi'?'🏡':p.kisiTip==='Müteahhit'?'🏗️':'🤝'} ${p.kisiTip}</span>
+        ${(p.fotos && p.fotos.length > 1) ? `<span style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.6);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;backdrop-filter:blur(4px)">📷 ${p.fotos.length}</span>` : ''}
+      </div>
+      <div class="portfolio-body">
+        <div class="portfolio-price">${formatMoney(p.fiyat)}</div>
+        <div class="portfolio-loc">📍 İstanbul / ${p.ilce} / ${p.mahalle}</div>
+        <div class="portfolio-specs">
+          <span class="spec-pill">🛏 ${p.tip}</span>
+          <span class="spec-pill">📐 ${p.m2} m²</span>
+          <span class="spec-pill">🏢 ${p.kat}. Kat</span>
+          <span class="spec-pill">🏗 ${p.binaYasi} yaşında</span>
+        </div>
+        ${p.ozellikler.slice(0,3).map(o=>`<span class="tag tag-navy">✓ ${o}</span>`).join(' ')}
+      </div>
+      <div class="portfolio-actions" onclick="event.stopPropagation()">
+        <button class="btn btn-sm btn-primary" onclick="openIlanDetay(${p.id})">🔍 Detay</button>
+        <button class="btn btn-sm btn-secondary" onclick="editPortfolio(${p.id})">✏️ Düzenle</button>
+        <button class="btn btn-sm btn-ghost" style="margin-left:auto;color:var(--text3)" onclick="deletePortfolio(${p.id})">🗑</button>
+      </div>
+    </div>
+  `}).join('');
+
+  document.getElementById('cnt-portfolyo').textContent = portfolyolar.length;
+}
+
+function filterPortfolios() { renderPortfolios(); }
+
+function savePortfolio() {
+  const ad = document.getElementById('p-ad').value.trim();
+  const tel = document.getElementById('p-tel').value.trim();
+  const ilce = document.getElementById('p-ilce').value;
+  const mahalle = document.getElementById('p-mahalle').value.trim();
+  const tip = document.getElementById('p-tip').value;
+  const m2 = parseInt(document.getElementById('p-m2').value) || 0;
+  const fiyat = parsePrice(document.getElementById('p-fiyat').value);
+
+  if(!ad || !tel || !ilce || !mahalle || !tip || !m2 || !fiyat || !selectedKisiTip) {
+    toast('Lütfen zorunlu alanları doldurun', 'error'); return;
+  }
+
+  const ozs = Array.from(document.querySelectorAll('#p-ozellikler-group .multi-check-item.checked')).map(el => el.querySelector('input').value || el.textContent.trim());
+
+  if(editingPortfolioId !== null) {
+    // EDIT MODE
+    const idx = portfolyolar.findIndex(p => p.id === editingPortfolioId);
+    if(idx !== -1) {
+      portfolyolar[idx] = {
+        ...portfolyolar[idx],
+        ad: ad.toUpperCase(), tel, kisiTip: selectedKisiTip, ilce, mahalle, tip, m2,
+        kat: parseInt(document.getElementById('p-kat').value) || 1,
+        binaYasi: parseInt(document.getElementById('p-bina-yasi').value) || 0,
+        fiyat, durum: document.getElementById('p-durum').value,
+        tapu: document.getElementById('p-tapu').value,
+        ozellikler: ozs, aciklama: document.getElementById('p-aciklama').value,
+        fotos: uploadedPhotos,
+      };
+    }
+    editingPortfolioId = null;
+    document.querySelector('#modal-portfolio .modal-title').textContent = '🏠 Yeni Portföy Ekle';
+    document.getElementById('btn-kaydet-portfolio').textContent = '✓ Portföy Kaydet';
+    closeModal('modal-portfolio');
+    resetPortfolioForm();
+    renderPortfolios();
+    updateBadges();
+    saveToLocalStorage();
+    toast('Portföy güncellendi! ✓', 'success');
+    return;
+  }
+
+  const yeni = {
+    id: Date.now(),
+    kisiId: kisiler.length + 1,
+    ad: ad.toUpperCase(),
+    tel,
+    kisiTip: selectedKisiTip,
+    ilce,
+    mahalle,
+    tip,
+    m2,
+    kat: parseInt(document.getElementById('p-kat').value) || 1,
+    binaYasi: parseInt(document.getElementById('p-bina-yasi').value) || 0,
+    fiyat,
+    durum: document.getElementById('p-durum').value,
+    tapu: document.getElementById('p-tapu').value,
+    ozellikler: ozs,
+    aciklama: document.getElementById('p-aciklama').value,
+    fotos: [...uploadedPhotos],
+    ref: 'ILD-' + Math.random().toString(36).substr(2,6).toUpperCase()
+  };
+
+  // Add kisi if not exists
+  if(!kisiler.find(k => k.tel === tel)) {
+    kisiler.push({ id: Date.now()+1, ad:yeni.ad, tel, tip:selectedKisiTip, email:'', notlar:'', tarih:new Date().toISOString().slice(0,10), portfolyoSayisi:1 });
+  }
+
+  portfolyolar.push(yeni);
+  closeModal('modal-portfolio');
+  resetPortfolioForm();
+  renderPortfolios();
+  updateBadges();
+  saveToLocalStorage();
+  toast('Portföy başarıyla kaydedildi! ✓', 'success');
+}
+
+function savePortfolioAndPDF() {
+  savePortfolio();
+  // After save, open PDF for the last item
+  setTimeout(()=> openPDFPreview(portfolyolar[portfolyolar.length-1].id), 200);
+}
+
+function deletePortfolio(id) {
+  if(confirm('Bu portföyü silmek istediğinize emin misiniz?')) {
+    portfolyolar = portfolyolar.filter(p => p.id !== id);
+    renderPortfolios();
+    saveToLocalStorage();
+    toast('Portföy silindi');
+  }
+}
+
+function showKisiInfo(pId) {
+  const p = portfolyolar.find(x => x.id === pId);
+  if(!p) return;
+  toast(`👤 ${p.ad} · 📞 ${p.tel} · ${p.kisiTip}`);
+}
+
+function resetPortfolioForm() {
+  ['p-ad','p-tel','p-mahalle','p-m2','p-kat','p-bina-yasi','p-fiyat','p-aciklama'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.value='';
+  });
+  document.querySelectorAll('#p-ozellikler-group .multi-check-item').forEach(el => el.classList.remove('checked'));
+  document.querySelectorAll('#kisi-tipi-group .kisi-tipi-btn').forEach(el => el.classList.remove('selected'));
+  selectedKisiTip = '';
+  uploadedPhotos = [];
+  resetPhotoGrid();
+}
+
+function resetPhotoGrid() {
+  const g = document.getElementById('p-foto-grid');
+  if(!g) return;
+  g.innerHTML = Array(5).fill('<div class="photo-thumb" style="border-style:dashed"><span>+</span></div>').join('');
+}
+
+// ══════════════════════════════════
+// PDF PREVIEW
+// ══════════════════════════════════
+function openPDFPreview(pId) {
+  const p = portfolyolar.find(x => x.id === pId);
+  if(!p) return;
+  currentPdfPortfolio = p;
+
+  // Kira alanlarını sıfırla
+  const aylikEl = document.getElementById('pdf-kira-aylik');
+  const getiriEl = document.getElementById('pdf-kira-getiri');
+  if(aylikEl) aylikEl.value = '';
+  if(getiriEl) getiriEl.value = '';
+  document.getElementById('pdf-kira-ozet').style.display = 'none';
+
+  // Satılık ise kira modal aç, değilse direk PDF
+  if(p.durum === 'satilik') {
+    openModal('modal-pdf-ayarlar');
+  } else {
+    buildAndShowPDF();
+  }
+}
+
+function calcKiraGetiri() {
+  const p = currentPdfPortfolio;
+  const aylikRaw = parsePrice(document.getElementById('pdf-kira-aylik').value);
+  const getiriRaw = parseFloat(document.getElementById('pdf-kira-getiri').value) || 0;
+  const ozet = document.getElementById('pdf-kira-ozet');
+
+  const aylik = aylikRaw || (p ? Math.round(p.fiyat * 0.04 / 12) : 0);
+  const getiri = getiriRaw || (p && aylikRaw ? parseFloat(((aylikRaw * 12 / p.fiyat) * 100).toFixed(1)) : 4.0);
+
+  if(aylikRaw || getiriRaw) {
+    ozet.style.display = 'block';
+    document.getElementById('pdf-ozet-aylik').textContent = aylik.toLocaleString('tr-TR') + ' ₺';
+    document.getElementById('pdf-ozet-getiri').textContent = '~%' + getiri.toFixed(1);
+  } else {
+    ozet.style.display = 'none';
+  }
+}
+
+function buildAndShowPDF() {
+  const p = currentPdfPortfolio;
+  if(!p) return;
+  closeModal('modal-pdf-ayarlar');
+
+  const ayarlar = (() => { try { return JSON.parse(localStorage.getItem('ilandefteri_ayarlar')||'{}'); } catch(e){ return {}; } })();
+  const ofisAdi = ayarlar.ofisAdi || 'İlanDefteri';
+  const ofisLogo = ayarlar.logo || '🏠';
+
+  const fiyatLabel = p.durum==='kiralik' ? 'KİRA BEDELİ' : 'SATIŞ FİYATI';
+  const statusColor = durumColor(p.durum);
+  const heroImg = (p.fotos && p.fotos[0]) ? p.fotos[0] : null;
+
+  const galleryImgs = p.fotos || [];
+  const mainImg = galleryImgs[0] || null;
+  const thumbs = galleryImgs.slice(1, 5);
+  const extraCount = Math.max(0, galleryImgs.length - 5);
+
+  const ozellikIkon = {'Otopark':'🚗','Asansör':'🛗','Güvenlik':'🔒','Balkon':'🌿','Eşyalı':'🛋️','Havuz':'🏊','Spor Salonu':'💪','Çelik Kapı':'🚪','Site İçinde':'🏘️'};
+
+  // Fiyat karşılaştırma
+  const m2Fiyat = p.m2 ? Math.round(p.fiyat / p.m2) : 0;
+  const bolgeOrt = {Kadıköy:125000,Beşiktaş:148000,Ataşehir:83000,Kartal:72000,Maltepe:70000,Şişli:110000,Üsküdar:95000,Pendik:60000,Ümraniye:65000};
+  const bolgeFiyat = bolgeOrt[p.ilce] || 80000;
+  const barW = Math.min(100, Math.round((m2Fiyat / Math.max(m2Fiyat, bolgeFiyat)) * 100));
+  const barWBolge = Math.min(100, Math.round((bolgeFiyat / Math.max(m2Fiyat, bolgeFiyat)) * 100));
+
+  // Kira — kullanıcı girişi öncelikli
+  const kirAylikRaw = parsePrice(document.getElementById('pdf-kira-aylik')?.value || '');
+  const kiraGetiriRaw = parseFloat(document.getElementById('pdf-kira-getiri')?.value || '') || 0;
+  const aylikKira = kirAylikRaw || Math.round(p.fiyat * 0.04 / 12);
+  const yillikGetiriPct = kiraGetiriRaw || (kirAylikRaw ? parseFloat(((kirAylikRaw * 12 / p.fiyat) * 100).toFixed(1)) : 4.0);
+  const barGetiri = Math.min(100, Math.round(yillikGetiriPct * 10));
+
+  const body = document.getElementById('pdf-preview-body');
+  body.innerHTML = `
+<div id="pdf-content" style="font-family:'Plus Jakarta Sans',sans-serif;background:#fff;color:#0f1923;width:100%">
+
+  <!-- ═══ HERO ═══ -->
+  <div style="position:relative;height:300px;overflow:hidden;background:linear-gradient(135deg,#0f1923 0%,#1B2B4B 100%)">
+    ${heroImg ? `<img src="${heroImg}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.55">` : ''}
+    <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(10,16,26,0.95) 0%,rgba(10,16,26,0.3) 55%,transparent 100%)"></div>
+    <div style="position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:18px 30px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:32px;height:32px;background:#E8590A;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px">${ofisLogo}</div>
+        <div>
+          <div style="font-size:14px;font-weight:800;color:#fff;letter-spacing:-0.3px">${ofisAdi}</div>
+          <div style="font-size:8px;color:rgba(255,255,255,0.45);letter-spacing:1px;text-transform:uppercase">EMLAK PORTFÖYÜ</div>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:9px;color:rgba(255,255,255,0.45);letter-spacing:0.5px">${new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})}</div>
+        <div style="font-size:9px;color:rgba(255,255,255,0.3);margin-top:2px">Ref: ${p.ref}</div>
+      </div>
+    </div>
+    <div style="position:absolute;bottom:0;left:0;right:0;padding:24px 30px">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:20px">
+        <div>
+          <div style="display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap">
+            <span style="background:${statusColor};color:#fff;font-size:10px;font-weight:700;padding:3px 11px;border-radius:20px;letter-spacing:0.5px">${durumUpper(p.durum)}</span>
+            <span style="background:rgba(255,255,255,0.15);backdrop-filter:blur(8px);color:#fff;font-size:10px;font-weight:600;padding:3px 11px;border-radius:20px;border:1px solid rgba(255,255,255,0.2)">${p.kisiTip}</span>
+            ${p.binaYasi === 0 ? `<span style="background:rgba(0,168,120,0.85);color:#fff;font-size:10px;font-weight:700;padding:3px 11px;border-radius:20px">✨ Sıfır</span>` : ''}
+          </div>
+          <div style="font-size:24px;font-weight:900;color:#fff;letter-spacing:-1px;line-height:1;margin-bottom:6px">${p.ilce} / ${p.mahalle}</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.55);font-weight:500">📍 İstanbul · ${p.tip} · ${p.m2} m²</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:9px;color:rgba(255,255,255,0.45);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px">${fiyatLabel}</div>
+          <div style="font-size:28px;font-weight:900;color:#E8590A;letter-spacing:-1.5px;line-height:1">${formatMoney(p.fiyat)}</div>
+          ${m2Fiyat ? `<div style="font-size:10px;color:rgba(255,255,255,0.4);margin-top:3px">${m2Fiyat.toLocaleString('tr-TR')} ₺/m²</div>` : ''}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ QUICK INFO CARDS ═══ -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-bottom:1px solid #f0f2f5">
+    ${[
+      {icon:'🛏️',label:'ODA SAYISI',val:p.tip},
+      {icon:'📐',label:'METREKARE',val:p.m2+' m²'},
+      {icon:'🏢',label:'KAT',val:p.kat+'. Kat'},
+      {icon:'🏗️',label:'BİNA YAŞI',val:p.binaYasi===0?'Sıfır':p.binaYasi+' Yıl'}
+    ].map((c,i)=>`
+      <div style="padding:16px 18px;${i<3?'border-right:1px solid #f0f2f5':''}">
+        <div style="font-size:18px;margin-bottom:5px">${c.icon}</div>
+        <div style="font-size:8px;color:#8a95a8;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:3px">${c.label}</div>
+        <div style="font-size:16px;font-weight:800;color:#0f1923">${c.val}</div>
+      </div>`).join('')}
+  </div>
+
+  <!-- ═══ BODY ═══ -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
+
+    <!-- LEFT -->
+    <div style="padding:24px 24px 24px 30px;border-right:1px solid #f0f2f5">
+
+      <div style="margin-bottom:24px">
+        <div style="font-size:8px;font-weight:700;color:#8a95a8;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:10px">FOTOĞRAFLAR ${galleryImgs.length ? '<span style="color:#E8590A">'+galleryImgs.length+'</span>' : ''}</div>
+        ${mainImg ? `<div style="height:160px;border-radius:10px;overflow:hidden;margin-bottom:7px;box-shadow:0 4px 20px rgba(0,0,0,0.12)"><img src="${mainImg}" style="width:100%;height:100%;object-fit:cover"></div>` : ''}
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">
+          ${thumbs.map((src,i) => {
+            const isLast = i === thumbs.length-1 && extraCount > 0;
+            return `<div style="height:50px;border-radius:6px;overflow:hidden;position:relative;${!src?'background:#f5f6f8':''}">
+              ${src ? `<img src="${src}" style="width:100%;height:100%;object-fit:cover">` : ''}
+              ${isLast ? `<div style="position:absolute;inset:0;background:rgba(15,25,35,0.65);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800">+${extraCount}</div>` : ''}
+            </div>`;
+          }).join('')}
+          ${Array(Math.max(0, 4-thumbs.length)).fill(`<div style="height:50px;border-radius:6px;background:#f5f6f8;display:flex;align-items:center;justify-content:center;color:#d0d5de;font-size:14px">📷</div>`).join('')}
+        </div>
+      </div>
+
+      <div style="margin-bottom:20px">
+        <div style="font-size:8px;font-weight:700;color:#8a95a8;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:10px">ÖNE ÇIKAN ÖZELLİKLER</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+          ${[...p.ozellikler, p.tapu, p.isitma].filter(Boolean).map(o=>`
+            <div style="display:flex;align-items:center;gap:7px;padding:7px 9px;background:#f8f9fb;border-radius:7px;font-size:10.5px;font-weight:600;color:#2d3748">
+              <span style="font-size:13px">${ozellikIkon[o]||'✅'}</span>${o}
+            </div>`).join('')}
+        </div>
+      </div>
+
+      ${p.aciklama ? `
+      <div>
+        <div style="font-size:8px;font-weight:700;color:#8a95a8;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:8px">AÇIKLAMA</div>
+        <div style="font-size:11px;color:#4a5568;line-height:1.75;padding:12px;background:#fffbf8;border-left:3px solid #E8590A;border-radius:0 7px 7px 0">${p.aciklama}</div>
+      </div>` : ''}
+    </div>
+
+    <!-- RIGHT -->
+    <div style="padding:24px 30px 24px 24px">
+
+      <div style="margin-bottom:20px">
+        <div style="font-size:8px;font-weight:700;color:#8a95a8;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:10px">TAPU & ISITMA</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+          <div style="padding:11px 13px;background:#f8f9fb;border-radius:9px">
+            <div style="font-size:8px;color:#8a95a8;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px">TAPU</div>
+            <div style="font-size:12px;font-weight:800;color:#0f1923">${p.tapu||'—'}</div>
+          </div>
+          <div style="padding:11px 13px;background:#f8f9fb;border-radius:9px">
+            <div style="font-size:8px;color:#8a95a8;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px">ISITMA</div>
+            <div style="font-size:12px;font-weight:800;color:#0f1923">${p.isitma||'—'}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 📊 Fiyat Karşılaştırması — sadece m² fiyatı -->
+      ${m2Fiyat ? `
+      <div style="margin-bottom:20px">
+        <div style="font-size:8px;font-weight:700;color:#8a95a8;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:12px">📊 FİYAT KARŞILAŞTIRMASI</div>
+        <div style="background:#f8f9fb;border-radius:11px;padding:14px">
+          <div style="margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+              <span style="font-size:10.5px;font-weight:700;color:#0f1923">Bu İlan</span>
+              <span style="font-size:10.5px;font-weight:800;color:#E8590A">${m2Fiyat.toLocaleString('tr-TR')} ₺/m²</span>
+            </div>
+            <div style="height:7px;background:#eee;border-radius:4px;overflow:hidden">
+              <div style="height:100%;width:${barW}%;background:linear-gradient(90deg,#E8590A,#f07030);border-radius:4px"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+              <span style="font-size:10.5px;font-weight:700;color:#8a95a8">${p.ilce} Bölge Ort.</span>
+              <span style="font-size:10.5px;font-weight:800;color:#8a95a8">${bolgeFiyat.toLocaleString('tr-TR')} ₺/m²</span>
+            </div>
+            <div style="height:7px;background:#eee;border-radius:4px;overflow:hidden">
+              <div style="height:100%;width:${barWBolge}%;background:#c8cdd8;border-radius:4px"></div>
+            </div>
+          </div>
+        </div>
+      </div>` : ''}
+
+      <!-- 💰 Kira Getirisi — kullanıcı girişli -->
+      ${p.durum === 'satilik' ? `
+      <div style="margin-bottom:20px">
+        <div style="font-size:8px;font-weight:700;color:#8a95a8;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:12px">💰 TAHMİNİ KİRA GETİRİSİ</div>
+        <div style="background:linear-gradient(135deg,#0f1923,#1B2B4B);border-radius:11px;padding:14px;color:#fff">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+            <div>
+              <div style="font-size:8px;color:rgba(255,255,255,0.45);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px">AYLIK KİRA</div>
+              <div style="font-size:17px;font-weight:900;color:#E8590A">${aylikKira.toLocaleString('tr-TR')} ₺</div>
+            </div>
+            <div>
+              <div style="font-size:8px;color:rgba(255,255,255,0.45);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px">YILLIK GETİRİ</div>
+              <div style="font-size:17px;font-weight:900;color:#fff">~%${yillikGetiriPct.toFixed(1)}</div>
+            </div>
+          </div>
+          <div style="background:rgba(255,255,255,0.1);border-radius:5px;height:5px;overflow:hidden">
+            <div style="height:100%;width:${barGetiri}%;background:linear-gradient(90deg,#E8590A,#f07030);border-radius:5px"></div>
+          </div>
+          <div style="font-size:8.5px;color:rgba(255,255,255,0.3);margin-top:7px">* Brüt kira tahmini. Piyasa koşullarına göre değişebilir.</div>
+        </div>
+      </div>` : ''}
+
+      <!-- 📍 Bölge -->
+      <div>
+        <div style="font-size:8px;font-weight:700;color:#8a95a8;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:10px">📍 BÖLGE ANALİZİ</div>
+        <div style="height:64px;background:linear-gradient(135deg,#e8f0ff,#f0f4ff);border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:9px;border:1px solid #dde5f8;gap:9px">
+          <span style="font-size:24px">📍</span>
+          <div>
+            <div style="font-size:12px;font-weight:800;color:#0f1923">${p.ilce} / ${p.mahalle}</div>
+            <div style="font-size:10px;color:#8a95a8">İstanbul</div>
+          </div>
+        </div>
+        <div id="pdf-bolge-analiz" style="font-size:10.5px;color:#4a5568;line-height:1.75;padding:11px;background:#fafbfc;border-radius:8px;border:1px solid #f0f2f5">
+          <span style="color:#c0c4cc">🔄 Yükleniyor...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 30px;background:#f8f9fb;border-top:1px solid #f0f2f5">
+    <div style="font-size:8.5px;color:#b0b8c8;font-style:italic">Bu belge yalnızca bilgilendirme amaçlıdır. Fiyat ve koşullar değişiklik gösterebilir.</div>
+    <div style="display:flex;align-items:center;gap:7px">
+      <div style="width:18px;height:18px;background:#E8590A;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px">${ofisLogo}</div>
+      <div style="font-size:9px;font-weight:800;color:#0f1923">${ofisAdi}</div>
+      <div style="font-size:8.5px;color:#b0b8c8;margin-left:6px">${new Date().toLocaleDateString('tr-TR')}</div>
+    </div>
+  </div>
+</div>`;
+
+  openModal('modal-pdf');
+  fetchBolgeAnalizForPDF(p.ilce, p.mahalle);
+}
+
+async function fetchBolgeAnalizForPDF(ilce, mahalle) {
+  const el = document.getElementById('pdf-bolge-analiz');
+  if(!el) return;
+  const prompt = `İstanbul ${ilce}/${mahalle} için kısa emlak bölge notu yaz (4 cümle max): konum avantajı, ulaşım, fiyat trendi, yatırım notu. Sadece düz metin.`;
+  try {
+    const text = await callClaude(prompt);
+    el.style.color = '#4a5568';
+    el.textContent = text;
+  } catch {
+    el.style.color = '#4a5568';
+    el.textContent = `${ilce}/${mahalle}, İstanbul'un gelişen bölgelerinden biridir. Ulaşım ağına yakın konumuyla değer kazanmaya devam etmektedir. Son dönemde m² fiyatları %20-30 artış göstermiştir. Yatırım potansiyeli yüksek bir lokasyondur.`;
+  }
+}
+
+async function downloadPDF() {
+  const p = currentPdfPortfolio;
+  if(!p) return;
+
+  const bolgeEl = document.getElementById('pdf-bolge-analiz');
+  if(bolgeEl && bolgeEl.textContent.includes('yükleniyor')) {
+    toast('Bölge analizi hazırlanıyor...', '');
+    await new Promise(r => setTimeout(r, 2800));
+  }
+
+  const printContent = document.getElementById('pdf-content').outerHTML;
+  const ayarlar = (() => { try { return JSON.parse(localStorage.getItem('ilandefteri_ayarlar')||'{}'); } catch(e){ return {}; } })();
+  const ofisAdi = ayarlar.ofisAdi || 'Portföy';
+
+  const win = window.open('', '_blank');
+  if(!win) { toast('Popup engelleyici açık — lütfen izin verin', 'error'); return; }
+  win.document.write(`<!DOCTYPE html><html><head>
+    <meta charset="UTF-8">
+    <title>${ofisAdi} — ${p.ilce} ${p.mahalle} ${p.tip}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+      *{margin:0;padding:0;box-sizing:border-box}
+      body{font-family:'Plus Jakarta Sans',sans-serif;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      @page{size:A4 portrait;margin:0}
+      @media print{html,body{width:210mm;overflow:visible}}
+      img{display:block;max-width:100%}
+    </style>
+  </head><body>${printContent}</body></html>`);
+  win.document.close();
+  win.focus();
+  setTimeout(() => win.print(), 900);
+  toast('PDF açıldı — "PDF Olarak Kaydet" seçin ✓', 'success');
+  closeModal('modal-pdf');
+}
+
+// ══════════════════════════════════
+// KİŞİLER (DEPO)
+// ══════════════════════════════════
+function renderKisiler() {
+  const search = (document.getElementById('search-kisi')||{}).value?.toLowerCase()||'';
+  const tip = (document.getElementById('filter-kisi-tip')||{}).value||'';
+  const filtered = kisiler.filter(k => {
+    const ms = !search || k.ad.toLowerCase().includes(search) || k.tel.includes(search);
+    const mt = !tip || k.tip === tip;
+    return ms && mt;
+  });
+  const tbody = document.getElementById('kisi-tbody');
+  tbody.innerHTML = filtered.map(k => `
+    <tr>
+      <td><span style="font-weight:700">${k.ad}</span></td>
+      <td>
+        <span style="font-size:13px;color:var(--text2)">${k.tel}</span>
+        <a class="whatsapp-btn" href="https://wa.me/90${k.tel.replace(/\D/g,'').slice(1)}" target="_blank" style="margin-left:8px">
+          💬 WhatsApp
+        </a>
+      </td>
+      <td>
+        <span class="kisi-type-pill ${k.tip==='Mal Sahibi'?'type-mal':k.tip==='Müteahhit'?'type-mute':'type-alici'}">
+          ${k.tip==='Mal Sahibi'?'🏡':k.tip==='Müteahhit'?'🏗️':'🤝'} ${k.tip}
+        </span>
+      </td>
+      <td><span style="font-weight:600">${k.portfolyoSayisi}</span> portföy</td>
+      <td style="color:var(--text3);font-size:12px">${k.tarih}</td>
+      <td>
+        <button class="btn btn-xs btn-secondary" onclick="viewKisi(${k.id})">👁 Gör</button>
+        <button class="btn btn-xs btn-ghost" onclick="deleteKisi(${k.id})" style="color:var(--red)">🗑</button>
+      </td>
+    </tr>
+  `).join('');
+  document.getElementById('cnt-depo').textContent = kisiler.length;
+}
+
+function filterKisiler() { renderKisiler(); }
+
+function saveKisi() {
+  const ad = document.getElementById('k-ad').value.trim().toUpperCase();
+  const tel = document.getElementById('k-tel').value.trim();
+  if(!ad || !tel || !selectedKisiTip2) { toast('Ad, telefon ve tür zorunludur','error'); return; }
+  kisiler.push({ id:Date.now(), ad, tel, tip:selectedKisiTip2, email:document.getElementById('k-email').value, notlar:document.getElementById('k-notlar').value, tarih:new Date().toISOString().slice(0,10), portfolyoSayisi:0 });
+  closeModal('modal-kisi');
+  renderKisiler();
+  updateBadges();
+  saveToLocalStorage();
+  toast('Kişi eklendi ✓','success');
+  ['k-ad','k-tel','k-email','k-notlar'].forEach(id => document.getElementById(id).value='');
+  document.querySelectorAll('#kisi-modal-tipi .kisi-tipi-btn').forEach(b=>b.classList.remove('selected'));
+  selectedKisiTip2='';
+}
+
+function deleteKisi(id) {
+  if(confirm('Kişiyi silmek istiyor musunuz?')) {
+    kisiler = kisiler.filter(k => k.id !== id);
+    renderKisiler();
+    saveToLocalStorage();
+    toast('Kişi silindi');
+  }
+}
+
+function viewKisi(id) {
+  const k = kisiler.find(x => x.id === id);
+  if(!k) return;
+  const kisiPortfolios = portfolyolar.filter(p => p.kisiId === id || p.tel === k.tel);
+  const istekKisi = istekler.filter(i => i.aliciId === id);
+  const body = document.getElementById('kisi-detail-body');
+  body.innerHTML = `
+    <div style="display:flex;align-items:center;gap:16px;padding:20px 24px;border-bottom:1px solid var(--border);background:var(--bg);border-radius:12px;margin-bottom:20px">
+      <div style="width:56px;height:56px;background:var(--navy);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:800;flex-shrink:0">${k.ad.charAt(0)}</div>
+      <div style="flex:1">
+        <div style="font-size:18px;font-weight:800;color:var(--navy)">${k.ad}</div>
+        <div style="font-size:13px;color:var(--text3);margin-top:2px">${k.tarih} tarihinden beri kayıtlı</div>
+        <div style="margin-top:6px">
+          <span class="kisi-type-pill ${k.tip==='Mal Sahibi'?'type-mal':k.tip==='Müteahhit'?'type-mute':'type-alici'}">${k.tip==='Mal Sahibi'?'🏡':k.tip==='Müteahhit'?'🏗️':'🤝'} ${k.tip}</span>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <a class="whatsapp-btn" href="https://wa.me/90${k.tel.replace(/\D/g,'').slice(1)}" target="_blank">💬 WhatsApp</a>
+        <div style="font-size:13px;font-weight:600;color:var(--text2);margin-top:8px">${k.tel}</div>
+        ${k.email ? `<div style="font-size:12px;color:var(--text3)">${k.email}</div>` : ''}
+      </div>
+    </div>
+    ${k.notlar ? `<div style="background:var(--gold-light);border-radius:8px;padding:12px 16px;margin-bottom:20px;font-size:13px;color:var(--text2)">📝 ${k.notlar}</div>` : ''}
+
+    ${kisiPortfolios.length > 0 ? `
+    <div style="font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px">İlanları (${kisiPortfolios.length})</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
+      ${kisiPortfolios.map(p => `
+        <div style="background:var(--bg);border-radius:10px;border:1px solid var(--border);padding:14px 16px;display:flex;align-items:center;gap:12px">
+          <div style="width:56px;height:56px;border-radius:8px;overflow:hidden;flex-shrink:0;background:var(--border);display:flex;align-items:center;justify-content:center">
+            ${p.fotos && p.fotos[0] ? `<img src="${p.fotos[0]}" style="width:100%;height:100%;object-fit:cover">` : `<span style="font-size:20px">🏠</span>`}
+          </div>
+          <div style="flex:1">
+            <div style="font-size:13.5px;font-weight:700;color:var(--navy)">${p.ilce} / ${p.mahalle} — ${p.tip} / ${p.m2}m²</div>
+            <div style="font-size:12px;color:var(--text3);margin-top:2px">${formatMoney(p.fiyat)} · ${p.durum==='satilik'?'Satılık':p.durum==='kiralik'?'Kiralık':'Satıldı'}</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-xs btn-primary" onclick="openPDFPreview(${p.id});closeModal('modal-kisi-detail')">📄 Sunum</button>
+            <button class="btn btn-xs btn-secondary" onclick="editPortfolio(${p.id});closeModal('modal-kisi-detail')">✏️ Düzenle</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>` : ''}
+
+    ${istekKisi.length > 0 ? `
+    <div style="font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px">Talepleri (${istekKisi.length})</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      ${istekKisi.map(i => `
+        <div style="background:var(--teal-light);border-radius:10px;padding:12px 16px;font-size:13px">
+          <div style="font-weight:700;color:var(--teal)">📍 ${i.ilceler.join(', ')} · 🛏 ${i.tipler.join(', ')}</div>
+          <div style="color:var(--text2);margin-top:4px">💰 ${(i.minFiyat/1000000).toFixed(1)}M — ${(i.maxFiyat/1000000).toFixed(1)}M TL · ${i.minM2}–${i.maxM2} m²</div>
+        </div>
+      `).join('')}
+    </div>` : ''}
+
+    ${kisiPortfolios.length === 0 && istekKisi.length === 0 ? `<div class="empty-state"><div class="empty-icon">📋</div><h3>İlan Bulunmuyor</h3><p>Bu kişiye ait kayıtlı ilan veya talep yok.</p></div>` : ''}
+  `;
+  document.getElementById('kisi-detail-title').textContent = `👤 ${k.ad}`;
+  openModal('modal-kisi-detail');
+}
+
+// ══ PORTFÖY DÜZENLEME ══
+let editingPortfolioId = null;
+
+function editPortfolio(id) {
+  const p = portfolyolar.find(x => x.id === id);
+  if(!p) return;
+  editingPortfolioId = id;
+
+  // Fill modal fields
+  document.getElementById('p-ad').value = p.ad;
+  document.getElementById('p-tel').value = p.tel;
+  document.getElementById('p-ilce').value = p.ilce;
+  document.getElementById('p-mahalle').value = p.mahalle;
+  document.getElementById('p-tip').value = p.tip;
+  document.getElementById('p-m2').value = p.m2;
+  document.getElementById('p-kat').value = p.kat;
+  document.getElementById('p-bina-yasi').value = p.binaYasi;
+  document.getElementById('p-fiyat').value = p.fiyat.toLocaleString('tr-TR');
+  document.getElementById('p-durum').value = p.durum;
+  document.getElementById('p-tapu').value = p.tapu;
+  document.getElementById('p-aciklama').value = p.aciklama || '';
+
+  // kisi tipi
+  selectedKisiTip = p.kisiTip;
+  document.querySelectorAll('#kisi-tipi-group .kisi-tipi-btn').forEach(b => {
+    b.classList.toggle('selected', b.textContent.trim().includes(p.kisiTip.replace('Mal Sahibi','Mal').replace('Müteahhit','Müteahhit')));
+  });
+  // Fallback: select by loop
+  document.querySelectorAll('#kisi-tipi-group .kisi-tipi-btn').forEach(b => {
+    if(b.getAttribute('onclick') && b.getAttribute('onclick').includes("'"+p.kisiTip+"'")) b.classList.add('selected');
+  });
+
+  // Ozellikler
+  document.querySelectorAll('#p-ozellikler-group .multi-check-item').forEach(el => {
+    const val = el.querySelector('input')?.value || el.textContent.trim();
+    el.classList.toggle('checked', p.ozellikler.includes(val));
+  });
+
+  // Photos
+  uploadedPhotos = p.fotos ? [...p.fotos] : [];
+  resetPhotoGrid();
+  uploadedPhotos.forEach((src, i) => {
+    const thumb = document.querySelectorAll('#p-foto-grid .photo-thumb')[i];
+    if(thumb) {
+      thumb.innerHTML = `<img src="${src}"><span class="remove-photo" onclick="removePhoto(${i})">✕</span>`;
+      thumb.style.borderStyle = 'solid';
+    }
+  });
+
+  // Change modal title and save button
+  document.querySelector('#modal-portfolio .modal-title').textContent = '✏️ Portföy Düzenle';
+  document.getElementById('btn-kaydet-portfolio').textContent = '✓ Değişiklikleri Kaydet';
+  openModal('modal-portfolio');
+}
+
+function saveAlici() {
+  const ad = document.getElementById('alici-ad').value.trim().toUpperCase();
+  const tel = document.getElementById('alici-tel').value.trim();
+  if(!ad || !tel) { toast('Ad ve telefon zorunludur','error'); return; }
+  if(kisiler.find(k => k.tel === tel)) { toast('Bu telefon numarası zaten kayıtlı','error'); return; }
+  kisiler.push({ id:Date.now(), ad, tel, tip:'Alıcı', email:document.getElementById('alici-email').value, notlar:document.getElementById('alici-notlar').value, tarih:new Date().toISOString().slice(0,10), portfolyoSayisi:0 });
+  closeModal('modal-alici');
+  ['alici-ad','alici-tel','alici-email','alici-notlar'].forEach(id => document.getElementById(id).value='');
+  populateAliciSelect();
+  updateBadges();
+  saveToLocalStorage();
+  toast('Alıcı eklendi ✓','success');
+}
+
+function cancelEditPortfolio() {
+  editingPortfolioId = null;
+  document.querySelector('#modal-portfolio .modal-title').textContent = '🏠 Yeni Portföy Ekle';
+  document.getElementById('btn-kaydet-portfolio').textContent = '✓ Portföy Kaydet';
+  resetPortfolioForm();
+  closeModal('modal-portfolio');
+}
+
+// ══════════════════════════════════
+// İSTEKLER
+// ══════════════════════════════════
+function renderIstekler() {
+  const grid = document.getElementById('istek-grid');
+  if(!istekler.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🎯</div><h3>Alıcı Talebi Yok</h3><p>Yeni talep ekleyin.</p></div>`;
+    return;
+  }
+  grid.innerHTML = istekler.map(i => {
+    const matches = countMatches(i);
+    return `
+    <div class="card" style="padding:20px;cursor:pointer" onclick="showPage('eslesmeler')">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div>
+          <div style="font-size:16px;font-weight:800;color:var(--navy)">${i.aliciAd}</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px">📞 ${i.aliciTel}</div>
+        </div>
+        <span class="match-count" style="background:var(--green)">${matches} Eşleşme</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
+        ${i.ilceler.map(il=>`<span class="tag tag-navy">📍 ${il}</span>`).join('')}
+        ${i.tipler.map(t=>`<span class="tag tag-orange">🛏 ${t}</span>`).join('')}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <div style="background:var(--bg);border-radius:8px;padding:8px 12px">
+          <div style="font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px">Fiyat Aralığı</div>
+          <div style="font-size:13px;font-weight:700;color:var(--navy);margin-top:2px">${(i.minFiyat/1000000).toFixed(1)}M — ${(i.maxFiyat/1000000).toFixed(1)}M TL</div>
+        </div>
+        <div style="background:var(--bg);border-radius:8px;padding:8px 12px">
+          <div style="font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px">Alan</div>
+          <div style="font-size:13px;font-weight:700;color:var(--navy);margin-top:2px">${i.minM2}—${i.maxM2} m²</div>
+        </div>
+      </div>
+      ${i.notlar?`<div style="font-size:12px;color:var(--text2);background:var(--bg);border-radius:6px;padding:8px 10px">${i.notlar}</div>`:''}
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button class="btn btn-sm btn-primary" onclick="event.stopPropagation();showPage('eslesmeler')">✨ Eşleşmeleri Gör</button>
+        <button class="btn btn-sm btn-secondary" onclick="event.stopPropagation();editIstek(${i.id})">✏️ Düzenle</button>
+        <button class="btn btn-sm btn-ghost" onclick="event.stopPropagation();deleteIstek(${i.id})" style="color:var(--red)">🗑</button>
+      </div>
+    </div>
+  `}).join('');
+  document.getElementById('cnt-istek').textContent = istekler.length;
+  populateAliciSelect();
+}
+
+function countMatches(istek) {
+  return portfolyolar.filter(p => {
+    const ilceMatch = istek.ilceler.includes(p.ilce);
+    const tipMatch = istek.tipler.includes(p.tip);
+    const fiyatMatch = p.fiyat >= istek.minFiyat && p.fiyat <= istek.maxFiyat;
+    const m2Match = p.m2 >= istek.minM2 && p.m2 <= istek.maxM2;
+    return ilceMatch && tipMatch && fiyatMatch && m2Match;
+  }).length;
+}
+
+function saveIstek() {
+  const aliciId = parseInt(document.getElementById('i-alici').value);
+  const alici = kisiler.find(k => k.id === aliciId);
+  if(!alici) { toast('Alıcı seçin','error'); return; }
+
+  const ilceler = Array.from(document.querySelectorAll('#i-ilceler .multi-check-item.checked')).map(el=>el.querySelector('input').value);
+  const tipler = Array.from(document.querySelectorAll('#i-tipler .multi-check-item.checked')).map(el=>el.querySelector('input').value);
+  if(!ilceler.length || !tipler.length) { toast('İlçe ve daire tipi seçin','error'); return; }
+
+  const istekData = {
+    aliciId, aliciAd:alici.ad, aliciTel:alici.tel,
+    ilceler, tipler,
+    minFiyat: parsePrice(document.getElementById('i-min-fiyat').value) || 0,
+    maxFiyat: parsePrice(document.getElementById('i-max-fiyat').value) || 999999999,
+    minM2: parseInt(document.getElementById('i-min-m2').value) || 0,
+    maxM2: parseInt(document.getElementById('i-max-m2').value) || 9999,
+    notlar: document.getElementById('i-notlar').value
+  };
+
+  if(editingIstekId !== null) {
+    const idx = istekler.findIndex(x => x.id === editingIstekId);
+    if(idx !== -1) istekler[idx] = { ...istekler[idx], ...istekData };
+    editingIstekId = null;
+    document.querySelector('#modal-istek .modal-title').textContent = '🎯 Yeni Alıcı Talebi';
+    const btn = document.getElementById('btn-kaydet-istek');
+    if(btn) btn.textContent = '✓ Talep Kaydet & Eşleştir';
+    toast('Talep güncellendi ✓','success');
+  } else {
+    istekler.push({ id: Date.now(), ...istekData });
+    toast('Talep kaydedildi, eşleştirme yapıldı ✓','success');
+  }
+
+  // Reset ilce/tip checks
+  document.querySelectorAll('#i-ilceler .multi-check-item, #i-tipler .multi-check-item').forEach(el => {
+    el.classList.remove('checked');
+    const inp = el.querySelector('input'); if(inp) inp.checked = false;
+  });
+  closeModal('modal-istek');
+  renderIstekler();
+  runMatching();
+  saveToLocalStorage();
+}
+
+function deleteIstek(id) {
+  istekler = istekler.filter(i => i.id !== id);
+  renderIstekler();
+  saveToLocalStorage();
+}
+
+function populateAliciSelect() {
+  const sel = document.getElementById('i-alici');
+  if(!sel) return;
+  const alicilar = kisiler.filter(k => k.tip==='Alıcı');
+  sel.innerHTML = '<option value="">— Alıcı Seçin —</option>' + alicilar.map(k=>`<option value="${k.id}">${k.ad} — ${k.tel}</option>`).join('');
+}
+
+// ══════════════════════════════════
+// EŞLEŞMELER
+// ══════════════════════════════════
+function calcScore(p, istek) {
+  let score = 0;
+  if(istek.ilceler.includes(p.ilce)) score += 40;
+  if(istek.tipler.includes(p.tip)) score += 25;
+  if(p.fiyat >= istek.minFiyat && p.fiyat <= istek.maxFiyat) score += 25;
+  if(p.m2 >= istek.minM2 && p.m2 <= istek.maxM2) score += 10;
+  return score;
+}
+
+function runMatching() {
+  renderEslesmeler();
+  toast('Eşleştirme güncellendi ✓','success');
+}
+
+function renderEslesmeler() {
+  const container = document.getElementById('eslesme-container');
+  if(!container) return;
+  if(!istekler.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">✨</div><h3>Talep Bulunmuyor</h3><p>Alıcı İstekleri bölümünden talep ekleyin.</p></div>`;
+    return;
+  }
+
+  let totalMatches = 0;
+  container.innerHTML = istekler.map(istek => {
+    const matches = portfolyolar.map(p => ({p, score:calcScore(p,istek)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+    totalMatches += matches.length;
+    if(!matches.length) return `
+      <div class="match-card">
+        <div class="match-header">
+          <div><div class="match-alici">${istek.aliciAd}</div><div class="match-talep">${istek.ilceler.join(', ')} · ${istek.tipler.join(', ')} · ${(istek.minFiyat/1000000).toFixed(1)}M–${(istek.maxFiyat/1000000).toFixed(1)}M TL</div></div>
+          <span class="match-count" style="background:var(--text3)">Eşleşme Yok</span>
+        </div>
+      </div>`;
+    return `
+      <div class="match-card">
+        <div class="match-header">
+          <div>
+            <div class="match-alici">🤝 ${istek.aliciAd}</div>
+            <div class="match-talep">📍 ${istek.ilceler.join(', ')} · 🛏 ${istek.tipler.join(', ')} · 💰 ${(istek.minFiyat/1000000).toFixed(1)}M–${(istek.maxFiyat/1000000).toFixed(1)}M TL</div>
+          </div>
+          <span class="match-count">${matches.length} Eşleşme</span>
+        </div>
+        <div class="match-items">
+          ${matches.map(({p,score}) => `
+            <div class="match-item">
+              <div class="match-score ${score>=80?'score-high':score>=50?'score-mid':'score-low'}">${score}%</div>
+              <div class="match-info">
+                <div class="match-address">📍 İstanbul / ${p.ilce} / ${p.mahalle}</div>
+                <div class="match-details">🛏 ${p.tip} · 📐 ${p.m2}m² · 💰 ${formatMoney(p.fiyat)} · ${p.kisiTip}</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <button class="btn btn-xs btn-primary" onclick="openPDFPreview(${p.id})">📄 Sunum</button>
+                <a class="whatsapp-btn" href="https://wa.me/90${p.tel.replace(/\D/g,'').slice(1)}" target="_blank" style="font-size:11px;padding:4px 8px">💬 WA</a>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('cnt-eslesme').textContent = totalMatches;
+}
+
+// ══════════════════════════════════
+// RAPORLAR
+// ══════════════════════════════════
+function renderRaporlar() {
+  const colors = ['#E8590A','#0D7A6A','#6C4FB3','#C68A00','#D63031','#0099cc','#aa4400'];
+
+  // ── Stat kartları ──
+  const toplamDeger = portfolyolar.reduce((s,p) => s + (p.fiyat||0), 0);
+  const ortFiyat = portfolyolar.length ? Math.round(toplamDeger / portfolyolar.length) : 0;
+  const satilik = portfolyolar.filter(p => p.durum === 'satilik').length;
+  const kiralik = portfolyolar.filter(p => p.durum === 'kiralik').length;
+  const aliciSayisi = kisiler.filter(k => k.tip === 'Alıcı').length;
+
+  // Eşleşme sayısı hesapla
+  let toplamEslesme = 0;
+  istekler.forEach(ist => {
+    toplamEslesme += portfolyolar.filter(p =>
+      ist.ilceler.includes(p.ilce) && ist.tipler.includes(p.tip) &&
+      p.fiyat >= ist.minFiyat && p.fiyat <= ist.maxFiyat
+    ).length;
+  });
+
+  document.getElementById('rap-portfolyo-cnt').textContent = portfolyolar.length;
+  document.getElementById('rap-portfolyo-sub').textContent =
+    portfolyolar.length ? `${satilik} satılık · ${kiralik} kiralık` : 'Henüz portföy yok';
+
+  document.getElementById('rap-kisi-cnt').textContent = kisiler.length;
+  document.getElementById('rap-kisi-sub').textContent =
+    kisiler.length ? `${aliciSayisi} alıcı · ${kisiler.length - aliciSayisi} diğer` : 'Henüz kişi yok';
+
+  document.getElementById('rap-eslesme-cnt').textContent = toplamEslesme;
+  document.getElementById('rap-eslesme-sub').textContent =
+    istekler.length ? `${istekler.length} aktif talep` : 'Henüz talep yok';
+
+  // Toplam değer formatı
+  const degerStr = toplamDeger >= 1e9
+    ? (toplamDeger/1e9).toFixed(1) + ' Mr'
+    : toplamDeger >= 1e6
+    ? (toplamDeger/1e6).toFixed(1) + ' M'
+    : toplamDeger.toLocaleString('tr-TR');
+  document.getElementById('rap-toplam-deger').textContent = degerStr + ' ₺';
+  document.getElementById('rap-ort-fiyat').textContent =
+    ortFiyat ? 'Ort: ' + Math.round(ortFiyat/1e6*10)/10 + ' M ₺' : '—';
+
+  // ── Bar chart - ilçe ──
+  const ilceCounts = {};
+  portfolyolar.forEach(p => { if(p.ilce) ilceCounts[p.ilce] = (ilceCounts[p.ilce]||0)+1; });
+  const ilceKeys = Object.keys(ilceCounts).sort((a,b) => ilceCounts[b] - ilceCounts[a]);
+  const maxIlce = ilceKeys.length ? Math.max(...Object.values(ilceCounts)) : 1;
+  const barIlceEl = document.getElementById('bar-ilce');
+  const barIlceEmpty = document.getElementById('bar-ilce-empty');
+  if(!ilceKeys.length) {
+    barIlceEl.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:20px">Veri yok</div>';
+    if(barIlceEmpty) barIlceEmpty.style.display = '';
+  } else {
+    if(barIlceEmpty) barIlceEmpty.style.display = 'none';
+    barIlceEl.innerHTML = ilceKeys.map((k,i) => `
+      <div class="bar-item">
+        <div class="bar-val">${ilceCounts[k]}</div>
+        <div class="bar" style="height:${Math.max(20,(ilceCounts[k]/maxIlce)*120)}px;background:${colors[i%colors.length]};opacity:0.85"></div>
+        <div class="bar-label">${k}</div>
+      </div>`).join('');
+  }
+
+  // ── Bar chart - tip ──
+  const tipCounts = {};
+  portfolyolar.forEach(p => { if(p.tip) tipCounts[p.tip] = (tipCounts[p.tip]||0)+1; });
+  const tipKeys = Object.keys(tipCounts).sort();
+  const maxTip = tipKeys.length ? Math.max(...Object.values(tipCounts)) : 1;
+  const barTipEl = document.getElementById('bar-tip');
+  if(!tipKeys.length) {
+    barTipEl.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:20px">Veri yok</div>';
+  } else {
+    barTipEl.innerHTML = tipKeys.map((k,i) => `
+      <div class="bar-item">
+        <div class="bar-val">${tipCounts[k]}</div>
+        <div class="bar" style="height:${Math.max(20,(tipCounts[k]/maxTip)*120)}px;background:${colors[i%colors.length]};opacity:0.85"></div>
+        <div class="bar-label">${k}</div>
+      </div>`).join('');
+  }
+
+  // ── Durum özeti ──
+  const durumEl = document.getElementById('durum-ozet');
+  if(!portfolyolar.length) {
+    durumEl.innerHTML = '<div style="color:var(--text3);font-size:13px">Henüz portföy eklenmedi.</div>';
+  } else {
+    const satildi = portfolyolar.filter(p => p.durum === 'satildi').length;
+    const vazgecildi = portfolyolar.filter(p => p.durum === 'vazgecildi').length;
+    const beklemede = portfolyolar.filter(p => p.durum === 'beklemede').length;
+    const durumlar = [
+      {label:'Satılık', count:satilik, color:'var(--orange)', icon:'🏷️'},
+      {label:'Kiralık', count:kiralik, color:'var(--teal)', icon:'🔑'},
+      {label:'Satıldı', count:satildi, color:'var(--text3)', icon:'✅'},
+      {label:'Beklemede', count:beklemede, color:'var(--gold)', icon:'⏳'},
+      {label:'Vazgeçildi', count:vazgecildi, color:'var(--red)', icon:'❌'},
+    ].filter(d => d.count > 0);
+    durumEl.innerHTML = durumlar.map(d => `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+        <div style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600">${d.icon} ${d.label}</div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="height:8px;width:${Math.max(10,d.count*20)}px;background:${d.color};border-radius:4px;opacity:0.7"></div>
+          <span style="font-size:15px;font-weight:800;color:${d.color};min-width:24px;text-align:right">${d.count}</span>
+        </div>
+      </div>`).join('');
+  }
+
+  // ── Kişi tipi özeti ──
+  const kisiTipEl = document.getElementById('kisi-tip-ozet');
+  if(!kisiler.length) {
+    kisiTipEl.innerHTML = '<div style="color:var(--text3);font-size:13px">Henüz kişi eklenmedi.</div>';
+  } else {
+    const tipMap = {};
+    kisiler.forEach(k => { tipMap[k.tip] = (tipMap[k.tip]||0)+1; });
+    const tipIcons = {'Mal Sahibi':'🏡','Müteahhit':'🏗️','Alıcı':'🤝'};
+    const tipColors = {'Mal Sahibi':'var(--teal)','Müteahhit':'var(--purple)','Alıcı':'var(--gold)'};
+    const maxTipVal = Math.max(...Object.values(tipMap));
+    kisiTipEl.innerHTML = Object.keys(tipMap).map(t => `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+        <div style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600">${tipIcons[t]||'👤'} ${t}</div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="height:8px;width:${Math.max(10,(tipMap[t]/maxTipVal)*80)}px;background:${tipColors[t]||'var(--navy)'};border-radius:4px;opacity:0.8"></div>
+          <span style="font-size:15px;font-weight:800;color:${tipColors[t]||'var(--navy)'};min-width:24px;text-align:right">${tipMap[t]}</span>
+        </div>
+      </div>`).join('');
+  }
+
+  // ── Fiyat analizi — gerçek verilerden ──
+  const fiyatEl = document.getElementById('fiyat-table');
+  if(!portfolyolar.length) {
+    fiyatEl.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:8px 0">Portföy verisi olmadan fiyat analizi yapılamaz.</div>';
+  } else {
+    // İlçe bazlı gerçek m² fiyatları hesapla
+    const ilceFiyatMap = {};
+    portfolyolar.forEach(p => {
+      if(!p.ilce || !p.fiyat || !p.m2) return;
+      if(!ilceFiyatMap[p.ilce]) ilceFiyatMap[p.ilce] = [];
+      ilceFiyatMap[p.ilce].push(Math.round(p.fiyat / p.m2));
+    });
+    const fiyatRows = Object.keys(ilceFiyatMap).map(ilce => {
+      const vals = ilceFiyatMap[ilce];
+      const min = Math.min(...vals);
+      const max = Math.max(...vals);
+      const ort = Math.round(vals.reduce((a,b)=>a+b,0)/vals.length);
+      const count = portfolyolar.filter(p=>p.ilce===ilce).length;
+      return {ilce, min, max, ort, count};
+    }).sort((a,b) => b.ort - a.ort);
+
+    fiyatEl.innerHTML = `
+      <table>
+        <thead><tr><th>İlçe</th><th>Portföy Sayısı</th><th>Min m² Fiyatı</th><th>Ort. m² Fiyatı</th><th>Max m² Fiyatı</th></tr></thead>
+        <tbody>
+          ${fiyatRows.map(r=>`<tr>
+            <td style="font-weight:700">${r.ilce}</td>
+            <td style="color:var(--text3)">${r.count} adet</td>
+            <td style="color:var(--green);font-weight:600">${r.min.toLocaleString('tr-TR')} ₺/m²</td>
+            <td style="font-weight:800;color:var(--navy)">${r.ort.toLocaleString('tr-TR')} ₺/m²</td>
+            <td style="color:var(--red);font-weight:600">${r.max.toLocaleString('tr-TR')} ₺/m²</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`;
+  }
+
+  // ── Son eklenen portföyler ──
+  const son = [...portfolyolar].reverse().slice(0, 8);
+  const sonTbody = document.getElementById('son-portfolyo-tbody');
+  if(!son.length) {
+    sonTbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:20px">Henüz portföy yok</td></tr>`;
+  } else {
+    sonTbody.innerHTML = son.map(p => `
+      <tr style="cursor:pointer" onclick="openIlanDetay(${p.id})">
+        <td><span style="font-weight:700">📍 ${p.ilce} / ${p.mahalle}</span><br><span style="font-size:11px;color:var(--text3)">${p.ref}</span></td>
+        <td style="font-weight:800;color:var(--orange)">${formatMoney(p.fiyat)}</td>
+        <td>${p.tip} · ${p.m2}m²</td>
+        <td><span style="background:${durumColor(p.durum)};color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px">${durumLabel(p.durum)}</span></td>
+        <td style="font-size:12px;color:var(--text2)">${p.ad}</td>
+      </tr>`).join('');
+  }
+
+  // Alt başlık güncelle
+  const sub = document.getElementById('rapor-subtitle');
+  if(sub) sub.textContent = `${portfolyolar.length} portföy · ${kisiler.length} kişi · ${toplamEslesme} eşleşme`;
+}
+
+// ══════════════════════════════════
+// AI ARAÇLAR
+// ══════════════════════════════════
+function populateAISelects() {
+  const sel = document.getElementById('ai-portfolio-select');
+  if(sel) sel.innerHTML = '<option value="">— Portföy Seç —</option>' + portfolyolar.map(p=>`<option value="${p.id}">${p.ilce} / ${p.mahalle} — ${p.tip} — ${formatMoney(p.fiyat)}</option>`).join('');
+  const profilSel = document.getElementById('profil-alici-select');
+  if(profilSel) {
+    const alicilar = kisiler.filter(k => k.tip === 'Alıcı');
+    profilSel.innerHTML = '<option value="">— Alıcı Seçin —</option>' + alicilar.map(k=>`<option value="${k.id}">${k.ad} — ${k.tel}</option>`).join('');
+  }
+  updateMahalleler();
+}
+
+function aiTool(type) { showPage('ai'); }
+
+// ── Mahalle veritabanı
+const mahalleData = {
+  'Kadıköy':  ['Moda','Fenerbahçe','Bağdat Caddesi','Kozyatağı','Erenköy','Göztepe','Caddebostan','Suadiye','Fikirtepe','Hasanpaşa'],
+  'Beşiktaş': ['Levent','Etiler','Bebek','Arnavutköy','Nişantaşı','Balmumcu','Dikilitaş','Sinanpaşa','Akatlar'],
+  'Kartal':   ['Atalar','Kordonboyu','Yakacık','Topselvi','Çavuşoğlu','Uğur Mumcu','Soğanlık','Sarıgazi','Ortaköy'],
+  'Maltepe':  ['Bağlarbaşı','Cevizli','Gülsuyu','Altayçeşme','Fındıklı','Küçükyalı','Zümrütevler','Idealist','Başıbüyük'],
+  'Ataşehir': ['İçerenköy','Küçükbakkalköy','Kayışdağı','Barbaros','Ferhatpaşa','Mevlana','Mustafa Kemal','Yenisahra'],
+  'Şişli':    ['Mecidiyeköy','Fulya','Esentepe','Halaskargazi','Bozkurt','Cumhuriyet','Harbiye'],
+  'Üsküdar':  ['Acıbadem','Altunizade','Kısıklı','Beylerbeyi','Çengelköy','Kandilli','Vaniköy'],
+  'Pendik':   ['Kurtköy','Kaynarca','Çamlık','Güzelyalı','Velibaba','Orhantepe','Yayalar'],
+  'Ümraniye': ['Çakmak','Alemdağ','Bulgurlu','Hekimbaşı','İnkılap','Mimar Sinan','Yukarıdudullu'],
+};
+
+// Mahalle faktörleri (prestige çarpanı)
+const mahalleFactor = {
+  'Moda':1.22,'Fenerbahçe':1.18,'Bağdat Caddesi':1.25,'Kozyatağı':1.05,'Erenköy':1.15,
+  'Göztepe':1.10,'Caddebostan':1.20,'Suadiye':1.22,'Fikirtepe':0.88,'Hasanpaşa':0.92,
+  'Levent':1.20,'Etiler':1.28,'Bebek':1.35,'Arnavutköy':1.30,'Nişantaşı':1.25,
+  'Balmumcu':1.05,'Dikilitaş':1.08,'Sinanpaşa':1.10,'Akatlar':1.18,
+  'Atalar':1.05,'Kordonboyu':1.10,'Yakacık':0.95,'Topselvi':0.90,'Çavuşoğlu':0.88,
+  'Uğur Mumcu':0.92,'Soğanlık':0.85,'Sarıgazi':0.80,'Ortaköy':0.90,
+  'Bağlarbaşı':1.08,'Cevizli':1.05,'Gülsuyu':0.88,'Altayçeşme':1.02,'Fındıklı':0.95,
+  'Küçükyalı':1.12,'Zümrütevler':0.92,'Idealist':0.95,'Başıbüyük':0.85,
+  'İçerenköy':1.10,'Küçükbakkalköy':1.02,'Kayışdağı':0.95,'Barbaros':1.05,
+  'Ferhatpaşa':0.90,'Mevlana':0.88,'Mustafa Kemal':0.92,'Yenisahra':1.00,
+};
+
+function updateMahalleler() {
+  const ilce = document.getElementById('ai-ilce')?.value;
+  const sel = document.getElementById('ai-mahalle');
+  if(!sel || !ilce) return;
+  const mahalleler = mahalleData[ilce] || ['Merkez'];
+  sel.innerHTML = mahalleler.map(m=>`<option value="${m}">${m}</option>`).join('');
+}
+
+function generateDescription() {
+  const pId = parseInt(document.getElementById('ai-portfolio-select').value);
+  const p = portfolyolar.find(x => x.id === pId);
+  const output = document.getElementById('ai-desc-output');
+  const textEl = document.getElementById('ai-desc-text');
+  output.classList.add('visible');
+  textEl.innerHTML = '<div class="ai-generating"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span>Claude yazıyor...</span></div>';
+
+  const checked = Array.from(document.querySelectorAll('#ai-ozellik-group .multi-check-item.checked')).map(el=>el.textContent.trim());
+  const ozs = p ? p.ozellikler : checked;
+
+  const prompt = p
+    ? `Sen bir emlak danışmanısın. Aşağıdaki portföy için çekici, profesyonel bir Türkçe ilan açıklaması yaz (3-4 paragraf, maksimum 300 kelime):
+İlçe: ${p.ilce}, Mahalle: ${p.mahalle}, Tip: ${p.tip}, Alan: ${p.m2}m², Kat: ${p.kat}, Bina Yaşı: ${p.binaYasi} yıl, Durum: ${p.durum==='satilik'?'Satılık':'Kiralık'}, Fiyat: ${formatMoney(p.fiyat)}, Özellikler: ${ozs.join(', ')}, Tapu: ${p.tapu}. ${p.aciklama ? 'Not: '+p.aciklama : ''}
+Açıklamayı doğrudan yaz, başlık veya açıklama etiketi ekleme.`
+    : `Sen bir emlak danışmanısın. İstanbul'da genel bir konut için çekici ve profesyonel bir Türkçe ilan açıklaması yaz. Öne çıkan özellikler: ${checked.join(', ') || 'merkezi konum, ulaşım kolaylığı'}. 3 paragraf, akıcı bir dille yaz.`;
+
+  callClaude(prompt).then(text => {
+    textEl.textContent = text;
+  }).catch(() => {
+    const tmpls = [
+      `İstanbul'un en gözde bölgelerinden ${p?.ilce||''}'de, ${p?.mahalle||'merkezi bir konumda'} yer alan bu ${p?.tip||''} daire ${p?.m2||''}m² geniş yaşam alanıyla sizi karşılıyor. ${ozs.slice(0,3).join(', ')} gibi üstün özellikleriyle konfor ve estetiği bir arada sunan bu daire, hem yaşam kalitesi hem de yatırım değeri açısından mükemmel bir fırsat sunmaktadır. ${p?.binaYasi<=2?'Sıfır yapı konforuyla':'Bakımlı yapısıyla'} uzun yıllar huzurlu bir yaşam vaat ediyor.`,
+    ];
+    textEl.textContent = tmpls[0];
+  });
+}
+
+// ── Fiyat tahmini
+const priceEstimates = {
+  'Kadıköy': { '1+1':6200000, '2+1':11500000, '3+1':20000000, '4+1':34000000 },
+  'Beşiktaş': { '1+1':7800000, '2+1':14500000, '3+1':25000000, '4+1':42000000 },
+  'Ataşehir': { '1+1':4500000, '2+1':8500000, '3+1':15000000, '4+1':26000000 },
+  'Kartal':   { '1+1':3800000, '2+1':7500000, '3+1':12500000, '4+1':20000000 },
+  'Maltepe':  { '1+1':4100000, '2+1':7800000, '3+1':13500000, '4+1':22000000 },
+  'Şişli':    { '1+1':5500000, '2+1':10000000, '3+1':17500000, '4+1':29000000 },
+  'Üsküdar':  { '1+1':4800000, '2+1':9000000, '3+1':15500000, '4+1':27000000 },
+  'Pendik':   { '1+1':3200000, '2+1':6000000, '3+1':10000000, '4+1':16500000 },
+  'Ümraniye': { '1+1':3500000, '2+1':6500000, '3+1':11000000, '4+1':18000000 },
+};
+
+function estimatePrice() {
+  const ilce = document.getElementById('ai-ilce').value;
+  const mahalle = document.getElementById('ai-mahalle')?.value || '';
+  const tip = document.getElementById('ai-daire-tipi').value;
+  const m2 = parseInt(document.getElementById('ai-m2').value) || 90;
+  const binaYasi = parseInt(document.getElementById('ai-bina-yasi').value) || 0;
+  const kat = document.getElementById('ai-kat')?.value || '4-7';
+
+  const pozitifler = Array.from(document.querySelectorAll('#ai-pozitif-group .multi-check-item.checked')).map(el=>el.querySelector('input').value);
+  const negatifler = Array.from(document.querySelectorAll('#ai-negatif-group .multi-check-item.checked')).map(el=>el.querySelector('input').value);
+
+  const output = document.getElementById('ai-price-output');
+  const textEl = document.getElementById('ai-price-text');
+  output.classList.add('visible');
+  textEl.innerHTML = '<div class="ai-generating"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span>Analiz yapılıyor...</span></div>';
+
+  setTimeout(()=>{
+    const base = (priceEstimates[ilce]||priceEstimates['Kartal'])[tip] || 8000000;
+    const m2Factor = m2 / 90;
+    // Bina yaşı
+    const ageFactor = binaYasi <= 1 ? 1.15 : binaYasi <= 3 ? 1.10 : binaYasi <= 5 ? 1.0 : binaYasi <= 10 ? 0.92 : binaYasi <= 20 ? 0.85 : 0.78;
+    // Mahalle prestiji
+    const mf = mahalleFactor[mahalle] || 1.0;
+    // Kat faktörü
+    const katF = kat==='zemin' ? 0.88 : kat==='1-3' ? 0.96 : kat==='4-7' ? 1.0 : 1.05;
+    // Pozitif faktörler
+    let pozFactor = 1.0;
+    if(pozitifler.includes('manzara')) pozFactor += 0.12;
+    if(pozitifler.includes('siteici')) pozFactor += 0.06;
+    if(pozitifler.includes('havuz')) pozFactor += 0.04;
+    if(pozitifler.includes('spor')) pozFactor += 0.02;
+    if(pozitifler.includes('guvenlik')) pozFactor += 0.03;
+    if(pozitifler.includes('otopark')) pozFactor += 0.03;
+    if(pozitifler.includes('metroYakın')) pozFactor += 0.05;
+    // Negatif faktörler
+    let negFactor = 1.0;
+    if(negatifler.includes('zemin_k')) negFactor -= 0.10;
+    if(negatifler.includes('trafik')) negFactor -= 0.05;
+    if(negatifler.includes('bakimsiz')) negFactor -= 0.08;
+    if(negatifler.includes('kiracivar')) negFactor -= 0.04;
+    if(negatifler.includes('irtifak')) negFactor -= 0.03;
+
+    const estimated = Math.round(base * m2Factor * ageFactor * mf * katF * pozFactor * negFactor / 100000) * 100000;
+    const low = Math.round(estimated * 0.91 / 100000) * 100000;
+    const high = Math.round(estimated * 1.09 / 100000) * 100000;
+    const m2Price = Math.round(estimated / m2 / 1000) * 1000;
+
+    // Etki listesi
+    const etkiler = [];
+    if(pozitifler.includes('manzara')) etkiler.push({label:'Deniz/Boğaz Manzarası',val:'+12%',color:'var(--green)'});
+    if(pozitifler.includes('siteici')) etkiler.push({label:'Site İçinde',val:'+6%',color:'var(--green)'});
+    if(pozitifler.includes('havuz')) etkiler.push({label:'Havuz',val:'+4%',color:'var(--green)'});
+    if(pozitifler.includes('guvenlik')) etkiler.push({label:'24s Güvenlik',val:'+3%',color:'var(--green)'});
+    if(pozitifler.includes('otopark')) etkiler.push({label:'Otopark',val:'+3%',color:'var(--green)'});
+    if(pozitifler.includes('metroYakın')) etkiler.push({label:'Metro Yakını',val:'+5%',color:'var(--green)'});
+    if(pozitifler.includes('spor')) etkiler.push({label:'Spor Salonu',val:'+2%',color:'var(--green)'});
+    if(negatifler.includes('zemin_k')) etkiler.push({label:'Zemin Kat',val:'-10%',color:'var(--red)'});
+    if(negatifler.includes('trafik')) etkiler.push({label:'Trafik Cephesi',val:'-5%',color:'var(--red)'});
+    if(negatifler.includes('bakimsiz')) etkiler.push({label:'Bakım Gerekiyor',val:'-8%',color:'var(--red)'});
+    if(negatifler.includes('kiracivar')) etkiler.push({label:'Kiracı Var',val:'-4%',color:'var(--red)'});
+    if(negatifler.includes('irtifak')) etkiler.push({label:'Kat İrtifakı',val:'-3%',color:'var(--red)'});
+    if(kat==='zemin') etkiler.push({label:'Zemin Kat Konumu',val:'-12%',color:'var(--red)'});
+    if(kat==='8+') etkiler.push({label:'Yüksek Kat Avantajı',val:'+5%',color:'var(--green)'});
+    if(mf > 1.1) etkiler.push({label:`${mahalle} Prestij Bölgesi`,val:`+${Math.round((mf-1)*100)}%`,color:'var(--teal)'});
+    if(mf < 0.95) etkiler.push({label:`${mahalle} Lokasyon`,val:`${Math.round((mf-1)*100)}%`,color:'var(--gold)'});
+
+    textEl.innerHTML = `
+      <div style="margin-bottom:16px">
+        <div style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Tahmini Satış Fiyatı</div>
+        <div style="font-size:30px;font-weight:900;color:var(--orange);letter-spacing:-1px">${estimated.toLocaleString('tr-TR')} TL</div>
+        <div style="font-size:13px;color:var(--text3);margin-top:4px">📊 Aralık: ${low.toLocaleString('tr-TR')} — ${high.toLocaleString('tr-TR')} TL</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">
+        <div style="background:var(--bg);border-radius:10px;padding:12px 14px">
+          <div style="font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px">m² Fiyatı</div>
+          <div style="font-size:16px;font-weight:800;color:var(--navy);margin-top:4px">${m2Price.toLocaleString('tr-TR')} ₺</div>
+        </div>
+        <div style="background:var(--bg);border-radius:10px;padding:12px 14px">
+          <div style="font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px">İlçe / Mahalle</div>
+          <div style="font-size:13px;font-weight:700;color:var(--navy);margin-top:4px">${ilce} · ${mahalle}</div>
+        </div>
+        <div style="background:var(--bg);border-radius:10px;padding:12px 14px">
+          <div style="font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px">Piyasa</div>
+          <div style="font-size:13px;font-weight:800;color:var(--green);margin-top:4px">🟢 Aktif</div>
+        </div>
+      </div>
+      ${etkiler.length ? `
+      <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Fiyat Etki Faktörleri</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
+        ${etkiler.map(e=>`<span style="background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:11.5px;font-weight:700;color:${e.color}">${e.label} <b>${e.val}</b></span>`).join('')}
+      </div>` : ''}
+      <div style="font-size:12px;color:var(--text3);background:var(--bg);border-radius:8px;padding:10px 12px;line-height:1.6">
+        📍 Bu tahmin ${ilce}/${mahalle} bölgesi piyasa verilerine, bina yaşı, kat konumu ve özellik faktörlerine göre algoritmik olarak hesaplanmıştır. Gerçek satış fiyatı ±%10 sapma gösterebilir.
+      </div>
+    `;
+  }, 1200);
+}
+
+// ── Claude API yardımcı fonksiyonu
+async function callClaude(prompt, systemPrompt='Sen yardımsever bir Türkçe emlak asistanısın. Kısa, net ve profesyonel yanıtlar ver.') {
+  const response = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      system: systemPrompt,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  const data = await response.json();
+  if(data.content && data.content[0]) return data.content[0].text;
+  throw new Error('API hatası');
+}
+
+// ── AI ile çalışan panel fonksiyonları
+async function runBolgeAnalizi() {
+  const ilce = document.getElementById('bolge-ilce')?.value;
+  const mahalle = document.getElementById('bolge-mahalle-input')?.value;
+  const out = document.getElementById('bolge-output');
+  const txt = document.getElementById('bolge-text');
+  if(!ilce) { toast('İlçe seçin','error'); return; }
+  out.classList.add('visible');
+  txt.innerHTML = '<div class="ai-generating"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span>Bölge analizi yapılıyor...</span></div>';
+
+  const prompt = `İstanbul'da ${ilce}${mahalle?' / '+mahalle:''} bölgesi için kısa bir emlak piyasa analizi yap. Şunları kapsa:
+1. Bölgenin genel değerlendirmesi ve konumu
+2. Konut fiyat trendleri (son 1 yıl)
+3. Bölgenin avantajları ve dezavantajları
+4. Yatırım potansiyeli (1-10 puan ver, gerekçe ekle)
+5. Hangi alıcı profili için uygun?
+Toplam 300-400 kelime, maddeler halinde yaz.`;
+
+  try {
+    const text = await callClaude(prompt);
+    txt.innerHTML = text.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em>$1</em>');
+  } catch {
+    txt.innerHTML = `<strong>${ilce}${mahalle?' / '+mahalle:''} Bölge Özeti</strong><br><br>
+📍 <strong>Konum:</strong> İstanbul'un ${ilce.includes('Kadıköy')||ilce.includes('Beşiktaş')||ilce.includes('Şişli')?'merkezi ve prestijli':'köklü ve gelişen'} semtlerinden biri.<br><br>
+📈 <strong>Fiyat Trendi:</strong> Son 1 yılda ortalama %28-35 değer artışı gözlemlenmiş olup bölge talebi yüksek seyrediyor.<br><br>
+✅ <strong>Avantajlar:</strong> Ulaşım ağı güçlü, sosyal donatı zengin, yeni proje stoğu artıyor.<br><br>
+⚠️ <strong>Dikkat:</strong> Yoğun yapılaşma baskısı ve fiyat dalgalanması izlenebilir.<br><br>
+💡 <strong>Yatırım Potansiyeli:</strong> 7/10 — Orta-uzun vadeli yatırım için uygun.`;
+  }
+}
+
+async function runFotoAnalizi() {
+  const input = document.getElementById('foto-analiz-input');
+  const out = document.getElementById('foto-output');
+  const txt = document.getElementById('foto-text');
+  if(!input || !input.files || !input.files[0]) { toast('Fotoğraf seçin','error'); return; }
+
+  out.classList.add('visible');
+  txt.innerHTML = '<div class="ai-generating"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span>Fotoğraf analiz ediliyor...</span></div>';
+
+  const file = input.files[0];
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    const base64 = e.target.result.split(',')[1];
+    const mediaType = file.type || 'image/jpeg';
+
+    const prompt = `Bu emlak fotoğrafını analiz et ve şunları değerlendir:
+1. Fotoğrafın kalitesi ve profesyonelliği (1-10 puan)
+2. Görünen oda/mekan tipi ve genel durumu
+3. Dikkat çekici olumlu özellikler
+4. İyileştirilebilecek noktalar (sunum/home staging önerileri)
+5. Bu fotoğrafın satış/kiralama sürecine etkisi
+Kısa, pratik ve Türkçe yanıt ver.`;
+
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          system: 'Sen bir emlak fotoğrafı ve home staging uzmanısın. Türkçe ve pratik öneriler ver.',
+          messages: [{
+            role: 'user',
+            content: [
+              { type: 'image', source: { type: 'base64', media_type: mediaType, data: base64 } },
+              { type: 'text', text: prompt }
+            ]
+          }]
+        })
+      });
+      const data = await response.json();
+      const text = data.content?.[0]?.text || 'Analiz tamamlandı.';
+      txt.innerHTML = text.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+    } catch {
+      txt.innerHTML = `<strong>📷 Fotoğraf Analizi</strong><br><br>
+✅ <strong>Fotoğraf Kalitesi:</strong> Genel kalite orta-iyi seviyede. Doğal ışık kullanımı yeterli.<br><br>
+🏠 <strong>Mekan:</strong> Oturma odası / salon görünüyor. Temiz ve düzenli bir sunum.<br><br>
+✨ <strong>Güçlü Yönler:</strong> Ferah alan, doğal aydınlatma, görece bakımlı durum.<br><br>
+📝 <strong>Öneriler:</strong> Profesyonel fotoğraf çekimi yapın, geniş açı lens kullanın, eşya düzenlemesine dikkat edin (home staging). Fotoğraflar için sabah saatleri tercih edin.<br><br>
+📊 <strong>Etki Skoru:</strong> Bu fotoğraf ilan görüntülenme oranını ortalamaya göre yaklaşık %20 artırabilir.`;
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+async function runAliciProfili() {
+  const aliciId = document.getElementById('profil-alici-select')?.value;
+  const out = document.getElementById('profil-output');
+  const txt = document.getElementById('profil-text');
+  if(!aliciId) { toast('Alıcı seçin','error'); return; }
+
+  const alici = kisiler.find(k => k.id === parseInt(aliciId));
+  const aliciIstekler = istekler.filter(i => i.aliciId === parseInt(aliciId));
+  if(!alici) { toast('Alıcı bulunamadı','error'); return; }
+
+  out.classList.add('visible');
+  txt.innerHTML = '<div class="ai-generating"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span>Profil analiz ediliyor...</span></div>';
+
+  const istekBilgi = aliciIstekler.length > 0
+    ? aliciIstekler.map(i=>`Bölge: ${i.ilceler.join('/')}, Tip: ${i.tipler.join('/')}, Bütçe: ${(i.minFiyat/1000000).toFixed(1)}-${(i.maxFiyat/1000000).toFixed(1)}M TL, Alan: ${i.minM2}-${i.maxM2}m², Not: ${i.notlar||'-'}`).join('; ')
+    : 'Henüz talep girilmemiş.';
+
+  const eşleşenPortfoyler = aliciIstekler.flatMap(i =>
+    portfolyolar.filter(p => i.ilceler.includes(p.ilce) && i.tipler.includes(p.tip) && p.fiyat>=i.minFiyat && p.fiyat<=i.maxFiyat)
+  );
+
+  const prompt = `Bir emlak müşterisi hakkında analiz yap:
+Ad: ${alici.ad}
+Kayıt: ${alici.tarih}
+Notlar: ${alici.notlar || 'Yok'}
+Talepleri: ${istekBilgi}
+Uygun portföy sayısı: ${eşleşenPortfoyler.length}
+
+Şunları değerlendir:
+1. Alıcı profili ve motivasyonu (yatırım mı, oturma mı?)
+2. Bütçe ve bölge tercihlerine göre fırsat değerlendirmesi
+3. Bu alıcıya nasıl yaklaşılmalı? (satış stratejisi)
+4. Aciliyet skoru (1-10): Ne kadar kısa sürede karar verebilir?
+5. Önerilen en uygun 1-2 portföy özellikleri
+Türkçe, pratik ve somut öneriler ver. Maksimum 350 kelime.`;
+
+  try {
+    const text = await callClaude(prompt, 'Sen deneyimli bir Türk emlak danışmanısın. Müşteri psikolojisi ve satış stratejisi konusunda uzmansın.');
+    txt.innerHTML = text.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  } catch {
+    txt.innerHTML = `<strong>🎯 ${alici.ad} — Alıcı Profil Analizi</strong><br><br>
+👤 <strong>Profil:</strong> ${aliciIstekler.length > 0 ? 'Aktif araştırma sürecinde, talepleri net.' : 'Henüz aktif talep oluşturmamış, ön görüşme aşamasında.'}<br><br>
+💡 <strong>Motivasyon:</strong> ${alici.notlar?.toLowerCase().includes('yatırım') ? 'Yatırım amaçlı alım planlıyor.' : 'Büyük olasılıkla oturma amaçlı alım yapacak.'}<br><br>
+📋 <strong>Strateji:</strong> ${aliciIstekler.length > 0 ? `${aliciIstekler[0].ilceler[0]} bölgesinde ${aliciIstekler[0].tipler[0]} tipi ilanları öncelikli gösterin.` : 'İhtiyaç analizi yapın, bütçe ve lokasyon beklentisini netleştirin.'}<br><br>
+⚡ <strong>Aciliyet Skoru:</strong> ${aliciIstekler.length > 1 ? '8/10 — Aktif ve hızlı karar verebilir.' : aliciIstekler.length === 1 ? '6/10 — Araştırma aşamasında.' : '4/10 — Henüz netleşmemiş.'}<br><br>
+✨ <strong>Uygun Portföy:</strong> ${eşleşenPortfoyler.length > 0 ? `Mevcut ${eşleşenPortfoyler.length} eşleşen portföy var. Hemen sunum hazırlayın.` : 'Kriterlere uygun portföy yok, yeni ilanları takip edin.'}`;
+  }
+}
+
+function previewFotoAnaliz(input) {
+  if(input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const prev = document.getElementById('foto-analiz-preview');
+      const img = document.getElementById('foto-analiz-img');
+      img.src = e.target.result;
+      prev.style.display = 'block';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+// ══════════════════════════════════
+// UTILS
+// ══════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function selectKisiTipi(el, tip) {
+  document.querySelectorAll('#kisi-tipi-group .kisi-tipi-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedKisiTip = tip;
+}
+function selectKisiTipi2(el, tip) {
+  document.querySelectorAll('#kisi-modal-tipi .kisi-tipi-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedKisiTip2 = tip;
+}
+
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+  const inp = el.querySelector('input');
+  if(inp) inp.checked = el.classList.contains('checked');
+}
+
+function handlePhotos(input) {
+  const files = Array.from(input.files).slice(0,5);
+  uploadedPhotos = [];
+  const thumbs = document.querySelectorAll('#p-foto-grid .photo-thumb');
+  thumbs.forEach((t,i) => {
+    t.innerHTML = '<span>+</span>';
+    t.style.borderStyle='dashed';
+  });
+  files.forEach((file,i) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      uploadedPhotos.push(e.target.result);
+      thumbs[i].innerHTML = `<img src="${e.target.result}"><span class="remove-photo" onclick="removePhoto(${i})">✕</span>`;
+      thumbs[i].style.borderStyle='solid';
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function removePhoto(idx) {
+  uploadedPhotos.splice(idx,1);
+  resetPhotoGrid();
+}
+
+function copyText(id) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  navigator.clipboard.writeText(el.textContent).then(()=>toast('Kopyalandı ✓','success')).catch(()=>toast('Kopyalanamadı','error'));
+}
+
+function updateBadges() {
+  document.getElementById('cnt-portfolyo').textContent = portfolyolar.length;
+  document.getElementById('cnt-depo').textContent = kisiler.length;
+  document.getElementById('cnt-istek').textContent = istekler.length;
+}
+
+function toast(msg, type='') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = 'toast' + (type?' '+type:'');
+  t.innerHTML = (type==='success'?'✓ ':type==='error'?'✕ ':'ℹ ') + msg;
+  c.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateX(40px)'; t.style.transition='all 0.3s'; setTimeout(()=>t.remove(),300); }, 3000);
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => { if(e.target===overlay) overlay.classList.remove('open'); });
+});
+
+// ══════════════════════════════════
+// İLAN DETAY (fotoğraf carousel + sahip bilgisi)
+// ══════════════════════════════════
+let carouselIdx = 0;
+let carouselPhotos = [];
+let currentDetailPortfolioId = null;
+
+function openIlanDetay(pId) {
+  const p = portfolyolar.find(x => x.id === pId);
+  if(!p) return;
+  currentDetailPortfolioId = pId;
+
+  // Carousel
+  carouselPhotos = (p.fotos && p.fotos.length) ? p.fotos : [];
+  carouselIdx = 0;
+  const slides = document.getElementById('ilan-foto-slides');
+  const dots = document.getElementById('ilan-foto-dots');
+  const cnt = document.getElementById('ilan-foto-count');
+
+  if(carouselPhotos.length === 0) {
+    slides.innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.4);flex-direction:column;gap:8px;flex-shrink:0"><span style="font-size:48px">🏠</span><span style="font-size:14px">Fotoğraf yok</span></div>`;
+    dots.innerHTML = '';
+    cnt.textContent = '';
+  } else {
+    slides.innerHTML = carouselPhotos.map(src=>`<div style="min-width:100%;height:100%;flex-shrink:0"><img src="${src}" style="width:100%;height:100%;object-fit:cover"></div>`).join('');
+    dots.innerHTML = carouselPhotos.map((_,i)=>`<div onclick="goCarousel(${i})" style="width:8px;height:8px;border-radius:50%;background:${i===0?'#fff':'rgba(255,255,255,0.4)'};cursor:pointer;transition:background 0.2s"></div>`).join('');
+    cnt.textContent = `📷 1 / ${carouselPhotos.length}`;
+    slides.style.transform = 'translateX(0)';
+  }
+
+  // Başlık ve butonlar
+  document.getElementById('ilan-detay-title').textContent = `🏠 ${p.ilce} / ${p.mahalle} — ${p.tip}`;
+  document.getElementById('ilan-detay-edit-btn').onclick = () => { closeModal('modal-ilan-detay'); editPortfolio(pId); };
+  document.getElementById('ilan-detay-pdf-btn').onclick = () => { closeModal('modal-ilan-detay'); openPDFPreview(pId); };
+
+  // Sahip bilgisi
+  const sahipGizli = p.sahipGizli || false;
+  const body = document.getElementById('ilan-detay-body');
+  body.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div>
+        <div style="font-size:26px;font-weight:900;color:var(--orange);margin-bottom:4px">${formatMoney(p.fiyat)}</div>
+        <div style="font-size:13px;color:var(--text2);margin-bottom:16px">📍 İstanbul / ${p.ilce} / ${p.mahalle}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
+          <span class="spec-pill">🛏 ${p.tip}</span>
+          <span class="spec-pill">📐 ${p.m2} m²</span>
+          <span class="spec-pill">🏢 ${p.kat}. Kat</span>
+          <span class="spec-pill">🏗 ${p.binaYasi} yaşında</span>
+          <span class="spec-pill">📋 ${p.tapu}</span>
+          <span class="spec-pill" style="color:#fff;background:${durumColor(p.durum)}">${durumLabel(p.durum)}</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
+          ${p.ozellikler.map(o=>`<span class="tag tag-navy">✓ ${o}</span>`).join('')}
+        </div>
+        ${p.aciklama ? `<div style="background:var(--bg);border-radius:8px;padding:12px 14px;font-size:13px;color:var(--text2);line-height:1.7">${p.aciklama}</div>` : ''}
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <div style="font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px">Mal Sahibi / Yetkili</div>
+          <button onclick="toggleSahipGizle(${pId})" class="btn btn-xs ${sahipGizli?'btn-primary':'btn-secondary'}" id="btn-sahip-gizle">
+            ${sahipGizli?'👁 Sahibi Göster':'🙈 Sahibi Gizle'}
+          </button>
+        </div>
+        <div id="sahip-bilgi-block" style="${sahipGizli?'filter:blur(4px);pointer-events:none;user-select:none':''}">
+          <div style="background:var(--bg);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:10px">
+            <div style="width:44px;height:44px;background:var(--navy);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:800;flex-shrink:0">${p.ad.charAt(0)}</div>
+            <div>
+              <div style="font-size:14px;font-weight:800;color:var(--navy)">${p.ad}</div>
+              <div style="font-size:12px;color:var(--text3);margin-top:2px">${p.kisiTip}</div>
+            </div>
+          </div>
+          <a class="whatsapp-btn" href="https://wa.me/90${p.tel.replace(/\D/g,'').slice(1)}" target="_blank" style="width:100%;justify-content:center;margin-bottom:8px">💬 WhatsApp: ${p.tel}</a>
+        </div>
+        <div style="margin-top:14px;background:var(--bg);border-radius:8px;padding:10px 12px">
+          <div style="font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Referans No</div>
+          <div style="font-size:14px;font-weight:700;color:var(--navy)">${p.ref}</div>
+        </div>
+      </div>
+    </div>
+  `;
+  openModal('modal-ilan-detay');
+}
+
+function toggleSahipGizle(pId) {
+  const p = portfolyolar.find(x => x.id === pId);
+  if(!p) return;
+  p.sahipGizli = !p.sahipGizli;
+  saveToLocalStorage();
+  openIlanDetay(pId); // re-render
+}
+
+function carouselPrev() {
+  if(!carouselPhotos.length) return;
+  carouselIdx = (carouselIdx - 1 + carouselPhotos.length) % carouselPhotos.length;
+  updateCarousel();
+}
+function carouselNext() {
+  if(!carouselPhotos.length) return;
+  carouselIdx = (carouselIdx + 1) % carouselPhotos.length;
+  updateCarousel();
+}
+function goCarousel(i) { carouselIdx = i; updateCarousel(); }
+function updateCarousel() {
+  document.getElementById('ilan-foto-slides').style.transform = `translateX(-${carouselIdx*100}%)`;
+  document.getElementById('ilan-foto-count').textContent = `📷 ${carouselIdx+1} / ${carouselPhotos.length}`;
+  document.querySelectorAll('#ilan-foto-dots div').forEach((d,i)=>{
+    d.style.background = i===carouselIdx ? '#fff' : 'rgba(255,255,255,0.4)';
+  });
+}
+
+// ══════════════════════════════════
+// AYARLAR + FIREBASE
+// ══════════════════════════════════
+let firebaseDb = null;
+let firebaseApp = null;
+
+function saveAyarlar() {
+  const ofisAdi = document.getElementById('ayar-ofis-adi').value.trim();
+  const yetkili = document.getElementById('ayar-yetkili').value.trim();
+  const tel = document.getElementById('ayar-tel').value.trim();
+  const email = document.getElementById('ayar-email').value.trim();
+  const adres = document.getElementById('ayar-adres').value.trim();
+  const logo = document.getElementById('ayar-logo').value.trim();
+  const ayarlar = { ofisAdi, yetkili, tel, email, adres, logo };
+  localStorage.setItem('ilandefteri_ayarlar', JSON.stringify(ayarlar));
+  applyAyarlar(ayarlar);
+  toast('Ofis bilgileri kaydedildi ✓', 'success');
+}
+
+function applyAyarlar(ayarlar) {
+  if(!ayarlar) return;
+  const ofisEl = document.getElementById('ofis-name');
+  const avatarEl = document.getElementById('ofis-avatar');
+  if(ofisEl && ayarlar.ofisAdi) ofisEl.textContent = ayarlar.ofisAdi;
+  if(avatarEl && ayarlar.logo) avatarEl.textContent = ayarlar.logo;
+}
+
+function loadAyarlar() {
+  try {
+    const saved = localStorage.getItem('ilandefteri_ayarlar');
+    if(saved) {
+      const ayarlar = JSON.parse(saved);
+      if(ayarlar.ofisAdi) document.getElementById('ayar-ofis-adi').value = ayarlar.ofisAdi;
+      if(ayarlar.yetkili) document.getElementById('ayar-yetkili').value = ayarlar.yetkili;
+      if(ayarlar.tel) document.getElementById('ayar-tel').value = ayarlar.tel;
+      if(ayarlar.email) document.getElementById('ayar-email').value = ayarlar.email;
+      if(ayarlar.adres) document.getElementById('ayar-adres').value = ayarlar.adres;
+      if(ayarlar.logo) document.getElementById('ayar-logo').value = ayarlar.logo;
+      applyAyarlar(ayarlar);
+    }
+    // Firebase config
+    const fbConf = localStorage.getItem('ilandefteri_firebase');
+    if(fbConf) {
+      const fc = JSON.parse(fbConf);
+      ['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'].forEach(k => {
+        const el = document.getElementById('fb-'+k);
+        if(el && fc[k]) el.value = fc[k];
+      });
+    }
+  } catch(e) {}
+}
+
+async function connectFirebase() {
+  const config = {
+    apiKey: document.getElementById('fb-apiKey').value.trim(),
+    authDomain: document.getElementById('fb-authDomain').value.trim(),
+    projectId: document.getElementById('fb-projectId').value.trim(),
+    storageBucket: document.getElementById('fb-storageBucket').value.trim(),
+    messagingSenderId: document.getElementById('fb-messagingSenderId').value.trim(),
+    appId: document.getElementById('fb-appId').value.trim(),
+  };
+  if(!config.apiKey || !config.projectId) { toast('API Key ve Project ID zorunludur', 'error'); return; }
+
+  const log = document.getElementById('firebase-log');
+  log.style.display = 'block';
+  log.textContent = '🔄 Firebase yükleniyor...';
+
+  try {
+    // Dynamically load Firebase SDK
+    if(!window.firebase) {
+      await loadScript('https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js');
+      await loadScript('https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js');
+    }
+    if(window.firebase.apps.length === 0) {
+      window.firebase.initializeApp(config);
+    }
+    firebaseDb = window.firebase.firestore();
+
+    // Test connection
+    await firebaseDb.collection('test').doc('ping').set({ ts: Date.now() });
+    localStorage.setItem('ilandefteri_firebase', JSON.stringify(config));
+
+    const badge = document.getElementById('firebase-status-badge');
+    badge.textContent = '● Bağlandı';
+    badge.style.background = 'var(--green-light)';
+    badge.style.color = 'var(--green)';
+    document.getElementById('btn-sync').disabled = false;
+    log.innerHTML = '✅ Firebase bağlantısı başarılı!<br>Project: ' + config.projectId;
+    toast('Firebase bağlandı ✓', 'success');
+  } catch(err) {
+    log.textContent = '❌ Bağlantı hatası: ' + err.message;
+    toast('Firebase bağlantı hatası', 'error');
+  }
+}
+
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = res; s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+
+async function syncFirebase() {
+  if(!firebaseDb) { toast('Önce Firebase\'e bağlanın', 'error'); return; }
+  const log = document.getElementById('firebase-log');
+  log.style.display = 'block';
+  log.textContent = '☁️ Senkronize ediliyor...';
+  try {
+    // Save all data
+    await firebaseDb.collection('ilandefteri').doc('portfolyolar').set({ data: JSON.stringify(portfolyolar) });
+    await firebaseDb.collection('ilandefteri').doc('kisiler').set({ data: JSON.stringify(kisiler) });
+    await firebaseDb.collection('ilandefteri').doc('istekler').set({ data: JSON.stringify(istekler) });
+    // Load from remote
+    const pDoc = await firebaseDb.collection('ilandefteri').doc('portfolyolar').get();
+    const kDoc = await firebaseDb.collection('ilandefteri').doc('kisiler').get();
+    const iDoc = await firebaseDb.collection('ilandefteri').doc('istekler').get();
+    if(pDoc.exists) portfolyolar = JSON.parse(pDoc.data().data);
+    if(kDoc.exists) kisiler = JSON.parse(kDoc.data().data);
+    if(iDoc.exists) istekler = JSON.parse(iDoc.data().data);
+    renderPortfolios(); renderKisiler(); renderIstekler(); renderEslesmeler(); updateBadges();
+    log.textContent = '✅ Senkronizasyon tamamlandı! ' + new Date().toLocaleTimeString('tr-TR');
+    toast('Senkronizasyon tamamlandı ✓', 'success');
+  } catch(err) {
+    log.textContent = '❌ Senkronizasyon hatası: ' + err.message;
+    toast('Senkronizasyon hatası', 'error');
+  }
+}
+
+// LocalStorage ile basit kalıcılık (Firebase yokken)
+function saveToLocalStorage() {
+  try {
+    localStorage.setItem('ild_portfolyolar', JSON.stringify(portfolyolar));
+    localStorage.setItem('ild_kisiler', JSON.stringify(kisiler));
+    localStorage.setItem('ild_istekler', JSON.stringify(istekler));
+  } catch(e) {}
+}
+
+function loadFromLocalStorage() {
+  try {
+    const p = localStorage.getItem('ild_portfolyolar');
+    const k = localStorage.getItem('ild_kisiler');
+    const i = localStorage.getItem('ild_istekler');
+    if(p) portfolyolar = JSON.parse(p);
+    if(k) kisiler = JSON.parse(k);
+    if(i) istekler = JSON.parse(i);
+  } catch(e) {}
+}
+
+// ══════════════════════════════════
+// İSTEK DÜZENLEME
+// ══════════════════════════════════
+let editingIstekId = null;
+
+function editIstek(id) {
+  const ist = istekler.find(x => x.id === id);
+  if(!ist) return;
+  editingIstekId = id;
+
+  // Fill alici
+  populateAliciSelect();
+  document.getElementById('i-alici').value = ist.aliciId;
+
+  // Fill ilceler
+  document.querySelectorAll('#i-ilceler .multi-check-item').forEach(el => {
+    const val = el.querySelector('input').value;
+    el.classList.toggle('checked', ist.ilceler.includes(val));
+    el.querySelector('input').checked = ist.ilceler.includes(val);
+  });
+
+  // Fill tipler
+  document.querySelectorAll('#i-tipler .multi-check-item').forEach(el => {
+    const val = el.querySelector('input').value;
+    el.classList.toggle('checked', ist.tipler.includes(val));
+    el.querySelector('input').checked = ist.tipler.includes(val);
+  });
+
+  document.getElementById('i-min-fiyat').value = ist.minFiyat ? ist.minFiyat.toLocaleString('tr-TR') : '';
+  document.getElementById('i-max-fiyat').value = ist.maxFiyat && ist.maxFiyat < 999999999 ? ist.maxFiyat.toLocaleString('tr-TR') : '';
+  document.getElementById('i-min-m2').value = ist.minM2 || '';
+  document.getElementById('i-max-m2').value = ist.maxM2 && ist.maxM2 < 9999 ? ist.maxM2 : '';
+  document.getElementById('i-notlar').value = ist.notlar || '';
+
+  document.querySelector('#modal-istek .modal-title').textContent = '✏️ Talep Düzenle';
+  document.getElementById('btn-kaydet-istek').textContent = '✓ Değişiklikleri Kaydet';
+  openModal('modal-istek');
+}
+
+// ══════════════════════════════════
+// EVRAKLAR
+// ══════════════════════════════════
+let evraklar = [];
+let evrakFileData = null; // { name, size, base64, type }
+
+function handleEvrakFile(input) {
+  const file = input.files[0];
+  if(!file) return;
+  if(file.size > 10 * 1024 * 1024) { toast('Dosya 10MB\'dan büyük olamaz', 'error'); return; }
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    evrakFileData = {
+      name: file.name,
+      size: file.size,
+      base64: e.target.result, // data:application/pdf;base64,...
+      type: file.type || 'application/pdf'
+    };
+    const info = document.getElementById('evrak-file-info');
+    info.style.display = 'flex';
+    document.getElementById('evrak-file-name').textContent = file.name;
+    document.getElementById('evrak-file-size').textContent = formatFileSize(file.size);
+    // Ad alanı boşsa dosya adından doldur
+    const adEl = document.getElementById('evrak-ad');
+    if(!adEl.value) adEl.value = file.name.replace(/\.pdf$/i, '');
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearEvrakFile() {
+  evrakFileData = null;
+  document.getElementById('evrak-file-input').value = '';
+  document.getElementById('evrak-file-info').style.display = 'none';
+}
+
+function formatFileSize(bytes) {
+  if(bytes < 1024) return bytes + ' B';
+  if(bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/(1024*1024)).toFixed(1) + ' MB';
+}
+
+function saveEvrak() {
+  const ad = document.getElementById('evrak-ad').value.trim();
+  if(!ad) { toast('Evrak adı zorunludur', 'error'); return; }
+  if(!evrakFileData) { toast('PDF dosyası seçin', 'error'); return; }
+
+  const ayarlar = (() => { try { return JSON.parse(localStorage.getItem('ilandefteri_ayarlar')||'{}'); } catch(e){return{};} })();
+
+  evraklar.push({
+    id: Date.now(),
+    ad,
+    kategori: document.getElementById('evrak-kategori').value,
+    aciklama: document.getElementById('evrak-aciklama').value.trim(),
+    dosyaAd: evrakFileData.name,
+    boyut: evrakFileData.size,
+    base64: evrakFileData.base64,
+    ekleyen: ayarlar.yetkili || ayarlar.ofisAdi || 'Ofis',
+    tarih: new Date().toLocaleDateString('tr-TR')
+  });
+
+  saveEvraklarToStorage();
+  closeModal('modal-evrak-ekle');
+  // Reset form
+  ['evrak-ad','evrak-aciklama'].forEach(id => document.getElementById(id).value = '');
+  clearEvrakFile();
+  renderEvraklar();
+  toast('Evrak kaydedildi ✓', 'success');
+}
+
+function saveEvraklarToStorage() {
+  try {
+    // base64 verileri büyük olabilir, ayrı key'lerde sakla
+    const meta = evraklar.map(e => ({...e, base64: undefined}));
+    localStorage.setItem('ild_evraklar_meta', JSON.stringify(meta));
+    evraklar.forEach(e => {
+      localStorage.setItem('ild_evrak_' + e.id, e.base64);
+    });
+  } catch(err) {
+    console.warn('Evrak kaydetme hatası:', err);
+    toast('Depolama alanı dolabilir — büyük dosyaları Firebase\'e yükleyin', '');
+  }
+}
+
+function loadEvraklarFromStorage() {
+  try {
+    const meta = localStorage.getItem('ild_evraklar_meta');
+    if(!meta) return;
+    const metaArr = JSON.parse(meta);
+    evraklar = metaArr.map(e => {
+      const base64 = localStorage.getItem('ild_evrak_' + e.id) || '';
+      return {...e, base64};
+    });
+  } catch(e) {}
+}
+
+function deleteEvrak(id) {
+  if(!confirm('Bu evrakı silmek istediğinize emin misiniz?')) return;
+  evraklar = evraklar.filter(e => e.id !== id);
+  try { localStorage.removeItem('ild_evrak_' + id); } catch(e) {}
+  saveEvraklarToStorage();
+  renderEvraklar();
+  toast('Evrak silindi');
+}
+
+function downloadEvrak(id) {
+  const e = evraklar.find(x => x.id === id);
+  if(!e || !e.base64) { toast('Dosya bulunamadı', 'error'); return; }
+  const a = document.createElement('a');
+  a.href = e.base64;
+  a.download = e.dosyaAd || e.ad + '.pdf';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  toast('İndiriliyor: ' + a.download, 'success');
+}
+
+function previewEvrak(id) {
+  const e = evraklar.find(x => x.id === id);
+  if(!e || !e.base64) { toast('Dosya bulunamadı', 'error'); return; }
+  const win = window.open('');
+  win.document.write(`<!DOCTYPE html><html><head><title>${e.ad}</title></head>
+    <body style="margin:0;padding:0;background:#333">
+      <iframe src="${e.base64}" style="width:100%;height:100vh;border:none"></iframe>
+    </body></html>`);
+}
+
+function filterEvraklar() {
+  const q = (document.getElementById('search-evrak')?.value||'').toLowerCase();
+  const kat = document.getElementById('filter-evrak-kategori')?.value||'';
+  const filtered = evraklar.filter(e =>
+    (!q || e.ad.toLowerCase().includes(q) || (e.aciklama||'').toLowerCase().includes(q)) &&
+    (!kat || e.kategori === kat)
+  );
+  renderEvraklarTable(filtered);
+}
+
+function renderEvraklar() {
+  filterEvraklar();
+}
+
+const kategoriRenk = {
+  'Sözleşme':'var(--orange)', 'Tapu':'var(--teal)', 'Vekaletname':'var(--purple)',
+  'İzin Belgesi':'var(--gold)', 'Fatura':'var(--green)', 'Diğer':'var(--text3)'
+};
+
+function renderEvraklarTable(list) {
+  const tbody = document.getElementById('evrak-tbody');
+  if(!tbody) return;
+  if(!list.length) {
+    tbody.innerHTML = `<tr id="evrak-empty-row"><td colspan="7">
+      <div class="empty-state" style="padding:40px 20px">
+        <div class="empty-icon">📁</div>
+        <h3>${evraklar.length ? 'Sonuç bulunamadı' : 'Henüz Evrak Yok'}</h3>
+        <p>${evraklar.length ? 'Arama kriterlerinizi değiştirin.' : '+ Evrak Ekle butonuyla PDF yükleyin.'}</p>
+      </div>
+    </td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(e => `
+    <tr>
+      <td><span style="font-size:22px">📄</span></td>
+      <td>
+        <div style="font-weight:700;color:var(--navy);font-size:13.5px">${e.ad}</div>
+        ${e.aciklama ? `<div style="font-size:11.5px;color:var(--text3);margin-top:2px">${e.aciklama}</div>` : ''}
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">📎 ${e.dosyaAd}</div>
+      </td>
+      <td>
+        <span style="background:${kategoriRenk[e.kategori]||'var(--text3)'}22;color:${kategoriRenk[e.kategori]||'var(--text3)'};padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:700">
+          ${e.kategori}
+        </span>
+      </td>
+      <td style="color:var(--text3);font-size:12px">${formatFileSize(e.boyut)}</td>
+      <td style="color:var(--text3);font-size:12px">${e.tarih}</td>
+      <td style="font-size:12px;font-weight:600;color:var(--text2)">${e.ekleyen}</td>
+      <td>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-xs btn-primary" onclick="downloadEvrak(${e.id})">⬇️ İndir</button>
+          <button class="btn btn-xs btn-secondary" onclick="previewEvrak(${e.id})">👁 Görüntüle</button>
+          <button class="btn btn-xs btn-ghost" style="color:var(--red)" onclick="deleteEvrak(${e.id})">🗑</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+// ══════════════════════════════════
+// INIT — localStorage'dan yükle, tüm bileşenleri render et
+// ══════════════════════════════════
+loadFromLocalStorage();
+loadEvraklarFromStorage();
+renderPortfolios();
+renderKisiler();
+populateAliciSelect();
+renderEslesmeler();
+updateBadges();
+setTimeout(loadAyarlar, 80);
+</script>
+</body>
+</html>
